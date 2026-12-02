@@ -1,13 +1,14 @@
 import { enviarCodigo, confirmarCodigo, sessaoDoLink, sessaoAtual, sair, db, evento } from './supa.js';
 import * as C from './calc.js';
 import * as Artes from './artes.js';
+import * as Pro from './pro.js';
 
 // ============================================================
 // Estado e utilidades
 // ============================================================
 const app = document.getElementById('app');
 const est = { tela: 'carregando', email: '', perfil: null, servicos: [], erro: '', aviso: '', espera: 0, ocupado: false,
-  abertos: new Set(), outro: false, boasVindas: false, removido: null };
+  abertos: new Set(), outro: false, boasVindas: false, removido: null, folha: false };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const num = v => C.formatar(v);
 const pro = () => est.perfil?.plano === 'pro';
@@ -18,6 +19,7 @@ const ic = {
   precos: '<path d="M3.5 12.5 12 4h7.5a.5.5 0 0 1 .5.5V12l-8.5 8.5a1 1 0 0 1-1.4 0l-5.6-5.6a1 1 0 0 1 0-1.4z"/><circle cx="16" cy="8" r="1.4"/>',
   tabela: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/>',
   perfil: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>',
+  ferramentas: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.9z"/>',
   voltar: '<path d="M15 5l-7 7 7 7"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', seta: '<path d="M9 5l7 7-7 7"/>',
   trava: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>'
 };
@@ -27,22 +29,30 @@ const svg = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hi
 // Rotas: Início · Preços (hora → serviços → diagnóstico) · Tabela · Perfil
 // ============================================================
 const PASSOS = [['hora', 'Minha hora'], ['servicos', 'Meus serviços'], ['diagnostico', 'Diagnóstico']];
-const TELAS_APP = ['inicio', 'hora', 'servicos', 'diagnostico', 'artes', 'perfil'];
-const aba = t => PASSOS.some(p => p[0] === t) ? 'precos' : t;
+const TELAS_APP = ['inicio', 'hora', 'servicos', 'diagnostico', 'artes', 'perfil', 'ferramentas', ...Pro.TELAS];
+const aba = t => PASSOS.some(p => p[0] === t) ? 'precos' : Pro.TELAS.includes(t) ? 'ferramentas' : t;
 const telaDoEndereco = () => { const t = location.hash.slice(1); return TELAS_APP.includes(t) ? t : 'inicio'; };
 
 function ir(tela, extra = {}) { Object.assign(est, { tela, erro: '', aviso: '' }, extra); desenhar(); }
 function navegar(tela) {
   if (tela === 'precos') tela = passoAtual();
+  if (Pro.TELAS.includes(tela) && !pro()) return abrirFolha(tela);
+  est.folha = false;
   salvarPendentes();
   const h = tela === 'inicio' ? '' : '#' + tela;
   if (location.hash !== h) history.pushState(null, '', location.pathname + location.search + h);
   est.outro = false; if (tela !== 'hora') est.boasVindas = false;
   ir(tela); scrollTo(0, 0);
   if (tela === 'artes') Artes.entrar();
+  if (Pro.TELAS.includes(tela)) evento('ferramenta', { nome: tela });
   if (tela === 'diagnostico') evento('diagnostico', { ganho: Math.round(C.ganhoMes(est.perfil, est.servicos)), servicos: est.servicos.length });
 }
-window.addEventListener('popstate', () => { if (!TELAS_APP.includes(est.tela)) return; salvarPendentes(); ir(telaDoEndereco()); });
+window.addEventListener('popstate', () => {
+  if (!TELAS_APP.includes(est.tela)) return; salvarPendentes();
+  let t = telaDoEndereco(); est.folha = false;
+  if (Pro.TELAS.includes(t) && !pro()) { history.replaceState(null, '', location.pathname + '#ferramentas'); t = 'ferramentas'; }
+  ir(t); if (t === 'artes') Artes.entrar();
+});
 
 // O passo de Preços que ainda falta (ou o diagnóstico, se tudo estiver pronto)
 function passoAtual() {
@@ -70,7 +80,7 @@ const campo = (rot, attrs, valor, { pre = '', suf = '', dica = '', cls = '' } = 
 // ---------- Casca do app: barra de topo, conteúdo, ações do passo e barra de navegação ----------
 function casca({ titulo, voltar, cls = '', corpo, acoes = '', passo = '' }) {
   const a = aba(est.tela);
-  const itens = [['inicio', 'Início'], ['precos', 'Preços'], ['artes', 'Tabela'], ['perfil', 'Perfil']];
+  const itens = [['inicio', 'Início'], ['precos', 'Preços'], ['artes', 'Tabela'], ['ferramentas', 'PRO'], ['perfil', 'Perfil']];
   return `
   <header class="topo-app">
     ${voltar ? `<button class="voltar" data-ir="${voltar}" aria-label="Voltar">${svg('voltar')}</button>` : `<span class="marca">${logo}</span>`}
@@ -82,7 +92,8 @@ function casca({ titulo, voltar, cls = '', corpo, acoes = '', passo = '' }) {
   ${acoes ? `<div class="acoes-fixas">${acoes}</div>` : ''}
   <nav class="nav-inf" aria-label="Navegação principal">${itens.map(([k, t]) =>
     `<button data-ir="${k}" class="${k === a ? 'on' : ''}" ${k === a ? 'aria-current="page"' : ''}>${svg(k === 'artes' ? 'tabela' : k)}<span>${t}</span></button>`).join('')}</nav>
-  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>`;
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  ${est.folha ? Pro.paywall() : ''}`;
 }
 
 // Passos de Preços: "Passo 2 de 3" + barra de progresso tocável
@@ -163,14 +174,7 @@ const telas = {
           <span class="bola">${ok ? svg('check') : i + 1}</span><span class="et"><b>${t}</b><small>${esc(d)}</small></span>${svg('seta', 'seta')}</button></li>`).join('')}</ol>
         ${prox ? `<button class="btn" data-ir="${prox[0]}">${feitos ? 'Continuar' : 'Começar'}: ${prox[1].toLowerCase()}</button>` : ''}
       </section>
-      ${pro() ? '' : `
-      <section class="cartao pro-bloco">
-        <div class="pro-cab"><h2>Ferramentas PRO</h2><span class="selo">Em breve</span></div>
-        <ul>${[['Raio-X do lucro', 'Quanto cada serviço deixa no seu bolso'], ['Plano de reajuste', 'Aumentar em etapas, sem perder clientes'],
-          ['Avisos prontos', 'Mensagens para WhatsApp e stories'], ['Desconto e meta', 'Saber até onde pode dar desconto']].map(([t, d]) =>
-          `<li>${svg('trava')}<span><b>${t}</b><small>${d}</small></span></li>`).join('')}</ul>
-        <p class="nota">Também: serviços ilimitados e tabela sem o selo do app. R$ 37, pagamento único.</p>
-      </section>`}` });
+      <button class="cartao atalho-pro" data-ir="ferramentas">${svg('ferramentas')}<span><b>${pro() ? 'Suas ferramentas PRO' : 'Ferramentas PRO'}</b><small>Raio-X do lucro, plano de reajuste, avisos prontos e mais</small></span>${pro() ? svg('seta', 'seta') : '<span class="selo-pro">PRO</span>'}</button>` });
   },
 
   // ---------- Passo 1: Minha hora ----------
@@ -264,15 +268,20 @@ const telas = {
       <section class="rcard">Sua hora de trabalho vale<div class="num">${C.real2(hv)}</div>
         <div class="hbar" aria-hidden="true"><i style="width:${hv ? hf / hv * 100 : 0}%"></i><i></i></div>
         <small>${C.real2(hf)} pagam seus custos fixos · ${C.real2(hv - hf)} são o seu ganho</small></section>
-      ${ganho > 0 && !pro() ? `
+      ${ganho > 0 ? `
       <section class="cartao teaser">
         <h3>Como aumentar sem perder clientes</h3>
-        <p class="nota">No PRO: plano de reajuste em etapas, avisos prontos para WhatsApp e stories e Raio-X de todos os serviços. R$ 37, pagamento único.</p>
-        <span class="selo">Em breve</span>
+        <p class="nota">${pro() ? 'Monte o aumento em etapas, com datas e avisos prontos para as clientes.' : 'No PRO: plano de reajuste em etapas, avisos prontos para WhatsApp e stories e Raio-X de todos os serviços. R$ 37, pagamento único.'}</p>
+        <button class="btn alt" data-ir="reajuste">Montar meu plano de reajuste</button>
       </section>` : ''}` });
   },
 
   artes: () => casca({ titulo: 'Sua tabela', cls: 'estudio', corpo: Artes.html() }),
+  ferramentas: () => casca({ titulo: 'Ferramentas PRO', cls: 'pro-t', corpo: `<h2 class="tit">Ganhe mais com o que você já faz</h2><p class="sub">Ferramentas para cobrar o preço certo sem perder clientes.</p>${Pro.hub()}` }),
+  raiox: () => casca({ titulo: 'Raio-X do lucro', voltar: 'ferramentas', cls: 'pro-t', corpo: Pro.raiox() }),
+  reajuste: () => casca({ titulo: 'Plano de reajuste', voltar: 'ferramentas', cls: 'pro-t', corpo: Pro.reajuste() }),
+  avisos: () => casca({ titulo: 'Avisos prontos', voltar: 'ferramentas', cls: 'pro-t', corpo: Pro.avisos() }),
+  desconto: () => casca({ titulo: 'Desconto e meta', voltar: 'ferramentas', cls: 'pro-t', corpo: Pro.desconto() }),
 
   // ---------- Perfil ----------
   perfil: () => {
@@ -431,6 +440,7 @@ app.addEventListener('input', e => {
     }
     atualizarHora(); salvarHora();
   }
+  if (Pro.TELAS.includes(est.tela) && Pro.entrada(t)) return;
   if (t.dataset.pf && est.tela === 'perfil') {
     const k = t.dataset.pf; est.perfil[k] = t.value.trim() || null;
     agendar('pf:' + k, () => db('perfis?id=eq.' + uid(), { method: 'PATCH', prefer: 'return=minimal', body: { [k]: est.perfil[k] } }));
@@ -476,6 +486,7 @@ app.addEventListener('change', e => {
     outro.hidden = true; s.grupo = t.value; box.querySelector('.svc-grupo span').textContent = t.value; salvarServico(s);
     return;
   }
+  if (Pro.TELAS.includes(est.tela)) { const r = Pro.mudanca(t); if (r === 'redesenhar') redesenhar(); if (r) return; }
   if (est.tela === 'artes') Artes.mudanca(t);
 });
 
@@ -502,10 +513,21 @@ app.addEventListener('submit', async e => {
 });
 
 app.addEventListener('click', async e => {
+  if (e.target.matches('.folha-fundo')) return fecharFolha();
   if (e.target.closest('#toast-acao')) { const f = toast.acao; document.getElementById('toast').hidden = true; toast.acao = null; f?.(); return; }
   const b = e.target.closest('button');
   if (!b || b.disabled) return;
+  if (b.hasAttribute('data-fechar-folha')) return fecharFolha();
+  if (b.dataset.paywall) return abrirFolha(b.dataset.paywall);
+  if (b.id === 'pw-comprar' && b.tagName === 'BUTTON') { evento('pro_quero', {}); return toast('O PRO abre no lançamento. Em breve!'); }
+  if (b.id === 'pw-ja') return atualizarPlano();
   if (b.dataset.ir) return navegar(b.dataset.ir);
+  if (Pro.TELAS.includes(est.tela)) {
+    const r = Pro.clique(b);
+    if (r === 'redesenhar') return redesenhar();
+    if (r === 'tabela-novos') { Artes.usarNovos(Pro.avisoPlano()); return navegar('artes'); }
+    if (r) return;
+  }
   if (b.id === 'trocar') return ir('entrar');
   if (b.id === 'reenviar' && est.espera <= 0) return tentar(async () => { await enviarCodigo(est.email); iniciarEspera(); ir('codigo', { aviso: 'Código reenviado.' }); }, 'codigo');
   if (b.id === 'sair') { salvarPendentes(); await sair(); est.perfil = null; est.servicos = []; est.abertos.clear(); Artes.sair(); history.replaceState(null, '', location.pathname); return ir('entrar'); }
@@ -531,6 +553,16 @@ app.addEventListener('click', async e => {
   }
   if (b.dataset.del) return removerServico(b.dataset.del);
 });
+
+function redesenhar() { const y = scrollY; desenhar(); scrollTo(0, y); }
+function abrirFolha(origem) { est.folha = true; desenhar(); evento('pro_paywall', { origem }); document.querySelector('.folha .btn')?.focus(); }
+function fecharFolha() { est.folha = false; const y = scrollY; desenhar(); scrollTo(0, y); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && est.folha) fecharFolha(); });
+async function atualizarPlano() {
+  try { const r = await db('perfis?select=*&id=eq.' + uid()); if (r[0]) est.perfil = { ...est.perfil, plano: r[0].plano }; } catch {}
+  if (pro()) { est.folha = false; desenhar(); toast('Pronto! Seu PRO está liberado.'); }
+  else toast('Ainda não encontramos a compra neste e-mail. Pode levar alguns minutos.');
+}
 
 async function adicionarServico(nome, minutos, material, grupo, abrir = false) {
   if (!pro() && est.servicos.length >= C.LIMITE_GRATIS) return;
@@ -588,6 +620,7 @@ async function abrirApp() {
   // Primeiro acesso: começa direto no passo 1, com boas-vindas
   if (t === 'inicio' && !C.horaPronta(est.perfil) && !est.servicos.length) { t = 'hora'; est.boasVindas = true; history.replaceState(null, '', location.pathname + '#hora'); }
   ir(t);
+  if (Pro.TELAS.includes(t) && !pro()) { history.replaceState(null, '', location.pathname + '#ferramentas'); return ir('ferramentas'); }
   if (t === 'artes') Artes.entrar();
   if (t === 'diagnostico') evento('diagnostico');
 }
@@ -606,7 +639,8 @@ function instalarTexto() {
 }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/app/sw.js', { scope: '/app/' }).catch(() => {});
 
-Artes.iniciar({ est, pro, uid, esc, num, db, agendar, evento, desenhar, toast });
+Artes.iniciar({ est, pro, uid, esc, num, db, agendar, evento, desenhar, toast, precoNovo: s => Pro.precoNovo(s), temPlano: () => Pro.temPlano() });
+Pro.iniciar({ est, pro, uid, esc, num, db, agendar, evento, toast });
 
 // ---------- Início ----------
 (async () => {

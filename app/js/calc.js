@@ -90,3 +90,29 @@ export function numero(txt) {
   const x = parseFloat(v);
   return Number.isFinite(x) ? x : null;
 }
+
+// ============================================================
+// Ferramentas PRO
+// ============================================================
+const txc = p => n(p.taxa_cartao ?? 3.5) / 100;
+export const arred5 = v => Math.ceil(v / 5) * 5;
+// O que fica para ela por atendimento, já pagos maquininha, material e a parte dos custos fixos daquele tempo
+export const lucroAtend = (p, s, preco) => n(preco) * (1 - txc(p)) - n(s.material) - horaFixa(p) * n(s.minutos) / 60;
+export const lucroHora = (p, s, preco) => n(s.minutos) ? lucroAtend(p, s, preco) / (n(s.minutos) / 60) : 0;
+export const metaHora = p => n(p.meta_ganho) / Math.max(1, horasMes(p));
+// Contribuição: o que sobra para pagar custos fixos e o ganho dela
+export const contribuicao = (p, s, preco) => n(preco) * (1 - txc(p)) - n(s.material);
+
+// Plano de reajuste: preços de cada etapa (a última chega ao preço certo)
+export function etapasServico(p, s, nEtapas) {
+  const hoje = n(s.preco_atual), alvo = Math.max(precoCerto(p, s), hoje), out = [];
+  for (let i = 1; i <= nEtapas; i++) out.push(i === nEtapas ? alvo : Math.min(alvo, arred5(hoje + (alvo - hoje) * i / nEtapas)));
+  return out;
+}
+// Resumo de uma mudança de preços: ganho a mais por mês e quantos atendimentos dá para perder
+export function resumoMudanca(p, linhas) { // linhas: [{s, de, para}]
+  let antes = 0, depois = 0, q = 0;
+  linhas.forEach(({ s, de, para }) => { const k = n(s.qtd_mes); antes += lucroAtend(p, s, de) * k; depois += lucroAtend(p, s, para) * k; q += k; });
+  const ganho = depois - antes, medio = q ? depois / q : 0;
+  return { ganho, perder: ganho > 0 && medio > 0 ? Math.floor(ganho / medio) : 0 };
+}

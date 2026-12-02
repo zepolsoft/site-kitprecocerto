@@ -38,7 +38,8 @@ function itensServicos() {
   const p = X.est.perfil, ok = C.horaPronta(p);
   return [...X.est.servicos].sort((a, b) => (a.ordem || 0) - (b.ordem || 0)).map(s => {
     const a = +s.preco_atual || 0, c = ok ? C.precoCerto(p, s) : 0;
-    return { id: s.id, n: s.nome, p: A.pm && c ? Math.max(c, a) : (a || c), g: s.grupo || C.GRUPOS[0] };
+    const pr = A.pm === 2 && X.pro() ? X.precoNovo(s) : A.pm === 1 && c ? Math.max(c, a) : (a || c);
+    return { id: s.id, n: s.nome, p: pr, g: s.grupo || C.GRUPOS[0] };
   });
 }
 function grupos() {
@@ -110,9 +111,9 @@ function painelConteudo() {
   const its = itensServicos(), semHora = A.pm && !C.horaPronta(X.est.perfil);
   return `
     <h2>Preço na tabela</h2>
-    ${seg('pm', A.pm, [[0, 'O que cobro hoje'], [1, 'Preço certo']])}
+    ${seg('pm', A.pm, [[0, 'Cobro hoje'], [1, 'Preço certo'], ...(X.pro() && X.temPlano() ? [[2, 'Novos valores', 'do plano']] : [])])}
     ${semHora ? '<p class="msg erro">Para mostrar o preço certo, preencha antes <button class="link inline" data-ir="hora">Minha hora</button>.</p>'
-      : `<p class="nota">${A.pm ? 'Mostra o preço certo de cada serviço (ou o seu, se já for maior).' : 'Mostra o que você cobra hoje.'}</p>`}
+      : `<p class="nota">${A.pm === 2 ? 'Mostra os preços da 1ª etapa do seu plano de reajuste.' : A.pm ? 'Mostra o preço certo de cada serviço (ou o seu, se já for maior).' : 'Mostra o que você cobra hoje.'}</p>`}
     <h2>Serviços na tabela</h2>
     ${its.length ? `<div class="lista-ck">${its.map(i => `<label class="ck"><input type="checkbox" data-sv="${i.id}" ${A.ocultos.includes(i.id) ? '' : 'checked'}>
       <span><b>${esc(i.n)}</b><small>${esc(i.g)}</small></span><em>${i.p > 0 ? C.real(i.p) : 'sem preço'}</em></label>`).join('')}</div>
@@ -178,6 +179,8 @@ export function html() {
 }
 
 export function depois() { pintar(); }
+// Vindo do plano de reajuste: tabela com os novos valores e o aviso da data
+export function usarNovos(aviso) { cfg(); A.pm = 2; A.tit = 2; A.mostrar.aviso = true; A.aviso = aviso; aba = 'conteudo'; salvar(); }
 
 const toast = t => X.toast(t);
 function redesenhar() { const y = scrollY; X.desenhar(); scrollTo(0, y); }

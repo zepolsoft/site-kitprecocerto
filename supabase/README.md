@@ -61,3 +61,12 @@ No SQL Editor, cole e rode `supabase/002_estudio.sql`. Ele:
 - libera o app para editar só essa coluna nova.
 
 As fotos e o logo NÃO vão para o banco: ficam no aparelho da usuária.
+
+## 003 — Ferramentas PRO (rodar uma vez)
+
+Rode `supabase/003_ferramentas.sql`. Ele cria `perfis.ferramentas` (plano de reajuste, avisos, desconto e meta).
+Para testar o PRO na sua conta, rode no SQL Editor (com o seu e-mail):
+
+    update public.perfis set plano = 'pro' where email = 'seu@email.com';
+
+Para voltar ao grátis: troque `'pro'` por `'gratis'`.
