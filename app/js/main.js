@@ -217,7 +217,7 @@ const telas = {
         <small>No PRO, serviços ilimitados com Raio-X de todos eles. Em breve.</small></div></div>`
       : est.outro ? `
       <form class="outro-form" id="f-outro">
-        <label class="campo">Nome do serviço<input id="outro-nome" maxlength="60" required data-foco placeholder="Ex.: Unha de acrílico"></label>
+        <label class="campo">Nome do serviço<input id="outro-nome" maxlength="${MAX_NOME}" required data-foco placeholder="Ex.: Unha de acrílico"><small class="cont" data-cont>0/${MAX_NOME}</small></label>
         <div class="botoes"><button type="button" class="btn alt" id="outro-cancelar">Cancelar</button><button class="btn">Adicionar</button></div>
       </form>`
       : `<div class="chips" role="group" aria-label="Adicionar serviço">
@@ -312,7 +312,7 @@ function cartaoServico(s) {
   const grupos = [...new Set([...C.GRUPOS, ...est.servicos.map(x => x.grupo).filter(Boolean)])];
   return `
   <article class="svc ${aberto ? 'aberto' : ''}" data-id="${s.id}">
-    <div class="svc-cab"><b class="svc-nome">${esc(s.nome)}</b><span class="svc-grupo">${esc(g)}</span></div>
+    <div class="svc-cab"><b class="svc-nome">${esc(s.nome)}</b><button class="svc-grupo" data-abrir="${s.id}" data-foco-grupo aria-label="Grupo: ${esc(g)}. Tocar para trocar"><small>Grupo</small><span>${esc(g)}</span></button></div>
     <div class="svc-linha">
       ${campo('Você cobra hoje', 'data-s="preco_atual" placeholder="0"', +s.preco_atual ? s.preco_atual : '', { pre: 'R$', cls: 'cobra' })}
       <div class="svc-certo" id="c-${s.id}"></div>
@@ -320,7 +320,7 @@ function cartaoServico(s) {
     <div class="pills" id="o-${s.id}" aria-live="polite"></div>
     <button class="detalhes" data-abrir="${s.id}" aria-expanded="${aberto}" aria-controls="d-${s.id}">${aberto ? 'Fechar detalhes' : 'Editar detalhes'} <span aria-hidden="true">${aberto ? '▴' : '▾'}</span></button>
     <div class="svc-det" id="d-${s.id}" ${aberto ? '' : 'hidden'}>
-      <label class="campo">Nome<input data-s="nome" maxlength="60" value="${esc(s.nome)}"></label>
+      <label class="campo">Nome do serviço<input data-s="nome" maxlength="${MAX_NOME}" value="${esc(s.nome)}"><small class="cont" data-cont>${s.nome.length}/${MAX_NOME}</small></label>
       <div class="duas">
         ${campo('Tempo que leva', 'data-s="minutos"', s.minutos, { suf: 'min' })}
         ${campo('Material gasto', 'data-s="material"', s.material, { pre: 'R$' })}
@@ -330,7 +330,7 @@ function cartaoServico(s) {
       <label class="campo">Grupo na tabela de preços
         <select data-grupo>${grupos.map(x => `<option ${x === g ? 'selected' : ''}>${esc(x)}</option>`).join('')}<option value="*">Outro grupo...</option></select>
       </label>
-      <label class="campo grupo-outro" hidden>Nome do grupo<input data-grupo-outro maxlength="30" placeholder="Ex.: Pacotes"></label>
+      <label class="campo grupo-outro" hidden>Nome do grupo<input data-grupo-outro maxlength="${MAX_GRUPO}" placeholder="Ex.: Pacotes"><small class="cont" data-cont>0/${MAX_GRUPO}</small></label>
       <p class="minimo" id="m-${s.id}"></p>
       <button class="link perigo" data-del="${s.id}">Remover serviço</button>
     </div>
@@ -393,6 +393,7 @@ function salvarPendentes() { [...pendentes.keys()].forEach(executar); }
 window.addEventListener('pagehide', salvarPendentes);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') salvarPendentes(); });
 
+const MAX_NOME = 30, MAX_GRUPO = 20;
 const LIMITES_HORA = { meta_ganho: [1, 1e6], dias_mes: [1, 31], horas_dia: [0.5, 16], taxa_cartao: [0, 49], reserva: [0, 49] };
 const LIMITES_SV = { minutos: [1, 600], material: [0, 1e5], preco_atual: [0, 1e5], qtd_mes: [0, 1e4], preco_concorrente: [0, 1e5] };
 function marcar(inp, ok, txt) {
@@ -412,6 +413,7 @@ const salvarServico = s => agendar('sv:' + s.id, () => db('servicos?id=eq.' + s.
 // ============================================================
 app.addEventListener('input', e => {
   const t = e.target;
+  const cont = t.parentElement?.querySelector('[data-cont]'); if (cont && t.maxLength > 0) cont.textContent = `${t.value.length}/${t.maxLength}`;
   if (t.dataset.h && !t.readOnly) {
     const p = est.perfil, [k, sub] = t.dataset.h.split('.');
     const v = C.numero(t.value);
@@ -436,9 +438,9 @@ app.addEventListener('input', e => {
   }
   if (est.tela === 'artes') Artes.entrada(t);
   if (t.dataset.grupoOutro !== undefined) {
-    const s = est.servicos.find(x => x.id === t.closest('.svc')?.dataset.id), v = t.value.trim().slice(0, 30);
+    const s = est.servicos.find(x => x.id === t.closest('.svc')?.dataset.id), v = t.value.trim().slice(0, MAX_GRUPO);
     if (!s || !v) return;
-    s.grupo = v; t.closest('.svc').querySelector('.svc-grupo').textContent = v; salvarServico(s);
+    s.grupo = v; t.closest('.svc').querySelector('.svc-grupo span').textContent = v; salvarServico(s);
     return;
   }
   if (t.dataset.s) {
@@ -471,7 +473,7 @@ app.addEventListener('change', e => {
     const box = t.closest('.svc'), s = est.servicos.find(x => x.id === box?.dataset.id), outro = box.querySelector('.grupo-outro');
     if (!s) return;
     if (t.value === '*') { outro.hidden = false; outro.querySelector('input').focus(); return; }
-    outro.hidden = true; s.grupo = t.value; box.querySelector('.svc-grupo').textContent = t.value; salvarServico(s);
+    outro.hidden = true; s.grupo = t.value; box.querySelector('.svc-grupo span').textContent = t.value; salvarServico(s);
     return;
   }
   if (est.tela === 'artes') Artes.mudanca(t);
@@ -516,10 +518,15 @@ app.addEventListener('click', async e => {
     return adicionarServico(nome, minutos, material, C.GRUPOS[gi]);
   }
   if (b.dataset.abrir) {
-    const id = b.dataset.abrir, card = b.closest('.svc'), aberto = !est.abertos.has(id);
-    aberto ? est.abertos.add(id) : est.abertos.delete(id);
-    card.classList.toggle('aberto', aberto); card.querySelector('.svc-det').hidden = !aberto;
-    b.setAttribute('aria-expanded', aberto); b.innerHTML = `${aberto ? 'Fechar detalhes' : 'Editar detalhes'} <span aria-hidden="true">${aberto ? '▴' : '▾'}</span>`;
+    const id = b.dataset.abrir, card = b.closest('.svc'), grupo = b.hasAttribute('data-foco-grupo');
+    const aberto = grupo ? true : !est.abertos.has(id);
+    const marcar_ = (el, on) => { el.classList.toggle('aberto', on); el.querySelector('.svc-det').hidden = !on;
+      const bt = el.querySelector('.detalhes'); bt.setAttribute('aria-expanded', on); bt.innerHTML = `${on ? 'Fechar detalhes' : 'Editar detalhes'} <span aria-hidden="true">${on ? '▴' : '▾'}</span>`; };
+    // Só um serviço aberto por vez, para a lista não ficar longa
+    document.querySelectorAll('.svc.aberto').forEach(el => { if (el !== card) marcar_(el, false); });
+    est.abertos.clear(); if (aberto) est.abertos.add(id);
+    marcar_(card, aberto);
+    if (aberto) { card.scrollIntoView({ block: 'start', behavior: 'smooth' }); if (grupo) setTimeout(() => card.querySelector('select[data-grupo]')?.focus({ preventScroll: true }), 250); }
     return;
   }
   if (b.dataset.del) return removerServico(b.dataset.del);
@@ -531,7 +538,7 @@ async function adicionarServico(nome, minutos, material, grupo, abrir = false) {
   let novo = null;
   await tentar(async () => {
     const r = await db('servicos', { method: 'POST', prefer: 'return=representation', body: { nome, minutos, material, preco_atual: 0, qtd_mes: 10, ordem, grupo } });
-    novo = r[0]; est.servicos.push(novo); if (abrir) est.abertos.add(novo.id); evento('servico_add', { nome });
+    novo = r[0]; est.servicos.push(novo); if (abrir) { est.abertos.clear(); est.abertos.add(novo.id); } evento('servico_add', { nome });
   }, 'servicos');
   if (!novo) return;
   const card = document.querySelector(`.svc[data-id="${novo.id}"]`);

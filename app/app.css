@@ -277,3 +277,11 @@ button{font-family:inherit}
 .bolinhas{display:grid;grid-template-columns:repeat(6,minmax(0,52px));gap:10px}
 .bolinha{aspect-ratio:1;width:100%;max-width:52px;min-width:40px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--linha);cursor:pointer;padding:0}
 .bolinha.on{box-shadow:0 0 0 3px var(--vinho2)}
+/* grupo visível no topo do serviço */
+.svc-cab{align-items:flex-start}
+.svc-nome{overflow-wrap:anywhere}
+.svc-grupo{display:inline-flex;align-items:center;gap:6px;flex:none;max-width:55%;border:1px solid #e3c9d2;background:#fbf2f5;color:var(--vinho2);border-radius:99px;padding:5px 12px;min-height:34px;font:600 13px Inter,sans-serif;cursor:pointer}
+.svc-grupo small{font-size:11px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.svc-grupo span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.campo small.cont{justify-self:end;font-variant-numeric:tabular-nums}
+.svc{scroll-margin-top:calc(var(--topo) + 12px)}
