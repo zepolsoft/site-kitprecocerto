@@ -46,8 +46,8 @@ function cabecalho(atual) {
       `<button data-ir="${k}" class="${k === atual ? 'on' : ''}" ${k === atual ? 'aria-current="step"' : ''}><i>${i + 1}</i>${t}</button>`).join('')}</nav>`;
 }
 
-const campo = (rot, attrs, valor, { pre = '', suf = '', dica = '' } = {}) => `
-  <label class="campo">${rot}
+const campo = (rot, attrs, valor, { pre = '', suf = '', dica = '', cls = '' } = {}) => `
+  <label class="campo ${cls}">${rot}
     <span class="entrada">${pre ? `<i>${pre}</i>` : ''}<input ${attrs} inputmode="decimal" autocomplete="off" value="${esc(num(valor))}">${suf ? `<i>${suf}</i>` : ''}</span>
     ${dica ? `<small>${dica}</small>` : ''}</label>`;
 
@@ -176,7 +176,7 @@ const telas = {
     <main class="tela calc" id="t-servicos">
       ${cabecalho('servicos')}
       <h1>Seus serviços</h1>
-      <p class="sub">Toque para adicionar e ajuste o tempo, o material e quanto você cobra hoje.</p>
+      <p class="sub">Toque no serviço que você faz e preencha quanto cobra hoje. O app mostra o preço certo.</p>
       ${C.horaPronta(p) ? '' : `<p class="msg erro">Antes, preencha <button class="link inline" data-ir="hora">Minha hora</button>. Sem ela não dá para calcular o preço certo.</p>`}
       ${msg()}
       <div class="chips" role="group" aria-label="Adicionar serviço">
@@ -191,10 +191,10 @@ const telas = {
         <article class="svc" data-id="${s.id}">
           <div class="svh"><input aria-label="Nome do serviço" data-s="nome" maxlength="60" value="${esc(s.nome)}"><button class="x" data-del="${s.id}" aria-label="Remover ${esc(s.nome)}">×</button></div>
           <div class="g5">
-            ${campo('Tempo', 'data-s="minutos"', s.minutos, { suf: 'min' })}
-            ${campo('Material', 'data-s="material"', s.material, { pre: 'R$' })}
-            ${campo('Cobra hoje', 'data-s="preco_atual" placeholder="0"', +s.preco_atual ? s.preco_atual : '', { pre: 'R$' })}
-            ${campo('Por mês', 'data-s="qtd_mes"', s.qtd_mes, { suf: 'atend.' })}
+            ${campo('Quanto você cobra hoje', 'data-s="preco_atual" placeholder="0"', +s.preco_atual ? s.preco_atual : '', { pre: 'R$', cls: 'full' })}
+            ${campo('Tempo que leva', 'data-s="minutos"', s.minutos, { suf: 'min' })}
+            ${campo('Material gasto', 'data-s="material"', s.material, { pre: 'R$' })}
+            ${campo('Quantos por mês', 'data-s="qtd_mes"', s.qtd_mes, { suf: 'vezes' })}
             ${campo('Concorrente cobra', 'data-s="preco_concorrente" placeholder="opcional"', s.preco_concorrente, { pre: 'R$' })}
           </div>
           <div class="saida" id="o-${s.id}" aria-live="polite"></div>
@@ -252,8 +252,9 @@ function atualizarServico(s) {
   const el = document.getElementById('o-' + s.id);
   if (!el) return;
   if (!C.horaPronta(est.perfil)) { el.innerHTML = '<span class="pill info">Preencha Minha hora para ver o preço certo</span>'; return; }
-  el.innerHTML = `<div class="nums"><span>Mínimo <b>${C.real2(C.precoMinimo(est.perfil, s))}</b></span><span>Preço certo <b class="certo">${C.real(C.precoCerto(est.perfil, s))}</b></span></div>
-    <div class="pills">${selos(C.situacao(est.perfil, s))}</div>`;
+  el.innerHTML = `<div class="certo-linha"><span>Preço certo</span><b class="certo">${C.real(C.precoCerto(est.perfil, s))}</b></div>
+    <div class="pills">${selos(C.situacao(est.perfil, s))}</div>
+    <small class="minimo">Abaixo de ${C.real2(C.precoMinimo(est.perfil, s))} você tem prejuízo.</small>`;
 }
 
 // ---------- Salvamento automático ----------
