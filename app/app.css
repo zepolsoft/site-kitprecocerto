@@ -41,3 +41,82 @@ a{color:var(--vinho2)}
 .spin{width:36px;height:36px;border-radius:50%;border:4px solid var(--linha);border-top-color:var(--vinho2);animation:g 1s linear infinite}
 @keyframes g{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.spin{animation:none}}
+/* ---------- Etapa 2: calculadora ---------- */
+.calc{max-width:760px}
+.salvo{font-size:13px;color:var(--ok);font-weight:500;text-align:right}
+.salvo.erro{color:var(--erro)}
+.passos{display:flex;gap:6px;margin:8px 0 4px;overflow-x:auto;scrollbar-width:none}
+.passos button{flex:1 0 auto;display:flex;align-items:center;gap:8px;justify-content:center;font:600 14px Inter,sans-serif;color:var(--mut);background:#fff;border:1px solid var(--linha);border-radius:99px;padding:8px 14px;min-height:44px;cursor:pointer}
+.passos i{font-style:normal;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--nude);font-size:12px}
+.passos .on{background:var(--vinho2);color:#fff;border-color:var(--vinho2)}
+.passos .on i{background:#fff;color:var(--vinho2)}
+.passos button:focus-visible,.chip:focus-visible,.proximo:focus-visible,.bloco.ativo:focus-visible,.x:focus-visible{outline:3px solid var(--ouro);outline-offset:2px}
+.cartao h2+.nota{margin-top:-8px}
+.entrada{display:flex;align-items:center;border:1px solid #e2cfc7;border-radius:12px;background:#fff;min-height:48px;overflow:hidden}
+.entrada:focus-within{outline:2px solid var(--vinho2);outline-offset:1px}
+.entrada i{font-style:normal;color:var(--mut);font-size:14px;padding:0 0 0 12px;white-space:nowrap}
+.entrada input+i{padding:0 12px 0 0}
+.campo .entrada input{border:0;min-height:46px;padding:10px 12px;outline:0;font-variant-numeric:tabular-nums}
+.campo small{font-weight:400;font-size:12.5px;color:var(--mut)}
+.campo small.err{color:var(--erro);font-weight:500}
+.campo input[aria-invalid=true]{color:var(--erro)}
+.mais summary{cursor:pointer;font-weight:600;color:var(--vinho2);min-height:44px;display:flex;align-items:center}
+.mais .duas{margin-top:8px}
+.rcard{background:var(--vinho);color:#fbefea;border-radius:18px;padding:18px;margin-top:16px;font-size:15px}
+.rcard .num{font:700 clamp(34px,9vw,46px)/1.1 Outfit,sans-serif;color:#f3c978;margin:4px 0 10px;font-variant-numeric:tabular-nums}
+.rcard small{display:block;font-size:13px;opacity:.85}
+.rcard p{margin:6px 0}
+.rcard.claro{background:#fff;color:var(--tinta);border:1px solid var(--linha)}
+.rcard.claro .num{color:var(--vinho2)}
+.rcard.claro small{color:var(--mut);opacity:1}
+.rcard.vazio{background:var(--nude);color:var(--mut);border:1px dashed var(--linha)}
+.hbar{display:flex;height:10px;border-radius:99px;overflow:hidden;background:#f3c978;margin-bottom:8px}
+.hbar i:first-child{background:#d0729a}
+.hbar i:last-child{flex:1}
+.resultado{margin-bottom:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+.chip{font:500 14px Inter,sans-serif;background:#fff;color:var(--vinho2);border:1px solid var(--linha);border-radius:99px;padding:8px 14px;min-height:40px;cursor:pointer}
+.chip:hover:not(:disabled){border-color:var(--vinho2)}
+.chip:disabled{opacity:.45;cursor:default}
+.trava-msg{background:#f6eeea;border:1px dashed var(--ouro);border-radius:12px;padding:10px 12px;font-size:14px;margin:0}
+.lista{display:grid;gap:12px;margin:14px 0 18px}
+.vazio{color:var(--mut);text-align:center;padding:24px;border:1px dashed var(--linha);border-radius:14px;margin:0}
+.svc{background:#fff;border:1px solid var(--linha);border-radius:16px;padding:14px;display:grid;gap:10px}
+.svh{display:flex;gap:8px;align-items:center}
+.svh input{flex:1;font:600 18px Outfit,sans-serif;border:0;border-bottom:1px dashed var(--linha);padding:6px 2px;color:var(--tinta);background:none;min-height:40px}
+.svh input:focus-visible{outline:2px solid var(--vinho2);outline-offset:2px;border-radius:6px}
+.x{width:44px;height:44px;border:0;background:var(--nude);border-radius:50%;font-size:22px;color:var(--mut);cursor:pointer}
+.g5{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,128px),1fr));gap:10px}
+.g5 .campo{font-size:13px}
+.saida{display:grid;gap:8px;border-top:1px solid var(--linha);padding-top:10px}
+.nums{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--mut)}
+.nums b{color:var(--tinta);font-variant-numeric:tabular-nums}
+.nums .certo{font:700 20px Outfit,sans-serif;color:var(--vinho2)}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font-size:13px;font-weight:500;padding:4px 10px;border-radius:99px;line-height:1.35}
+.pill.ok{background:#ddf1e6;color:var(--ok)}
+.pill.warn{background:#fbf0d9;color:#7a5410}
+.pill.bad{background:#fbe3e2;color:var(--erro)}
+.pill.info{background:var(--nude);color:var(--mut)}
+.tabela{gap:0;padding:6px 16px}
+.tl{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:10px;padding:12px 0;border-bottom:1px solid var(--linha);align-items:start;font-variant-numeric:tabular-nums}
+.tl:last-child{border-bottom:0}
+.tl span:not(:first-child){text-align:right}
+.tl small{display:block;font-size:12.5px;color:var(--mut)}
+.tl.cab{font-size:12.5px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.04em;padding:10px 0 8px}
+.tl .sobe b{color:var(--vinho2)}
+.tl .sobe small{color:var(--ok);font-weight:600}
+.teaser .selo{justify-self:start}
+.calc>.btn{width:100%;margin-top:12px}
+.proximo{position:relative;display:grid;gap:2px;width:100%;text-align:left;background:var(--vinho);color:#fbefea;border:0;border-radius:18px;padding:16px 48px 16px 18px;margin:4px 0 14px;cursor:pointer;font:15px Inter,sans-serif}
+.proximo small{color:#f3c978;font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em}
+.proximo b{font:700 20px Outfit,sans-serif}
+.proximo span{opacity:.9;font-size:14px}
+.proximo i{position:absolute;right:18px;top:50%;transform:translateY(-50%);font:400 34px Outfit,sans-serif;font-style:normal;color:#f3c978}
+.bloco.ativo{text-align:left;cursor:pointer;font:14px Inter,sans-serif;color:var(--tinta);border-color:#d9b6c4}
+.bloco.ativo:hover{border-color:var(--vinho2)}
+.bloco.ativo small{color:var(--vinho2)}
+.link.inline{padding:0;min-height:0;font-size:inherit;text-decoration:underline}
+.passos button{flex:1 1 0;padding:8px 8px;font-size:13.5px;white-space:nowrap}
+@media(max-width:430px){.passos i{display:none}.passos button{padding:8px 4px}}
+.bloco.ativo,.proximo{line-height:1.5}
