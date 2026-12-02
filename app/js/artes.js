@@ -12,7 +12,7 @@ const PADRAO = {
   pagamento: 'Pix · cartão · dinheiro', obs: 'Atendimento com hora marcada', aviso: 'Novos valores a partir de 1º/03', cta: 'Agende seu horário'
 };
 const ABAS = [['modelo', 'Modelo'], ['conteudo', 'Conteúdo'], ['fotos', 'Fotos'], ['dados', 'Seus dados']];
-let A = null, aba = 'modelo', fotos = [null, null, null], urls = [null, null, null], logo = null, logoUrl = null, carregado = false;
+let recolhida = false, A = null, aba = 'modelo', fotos = [null, null, null], urls = [null, null, null], logo = null, logoUrl = null, carregado = false;
 
 export function sair() { A = null; aba = 'modelo'; fotos = [null, null, null]; urls = [null, null, null]; logo = null; logoUrl = null; carregado = false; }
 
@@ -161,36 +161,30 @@ export function html() {
   const share = !!navigator.canShare;
   const paineis = { modelo: painelModelo, conteudo: painelConteudo, fotos: painelFotos, dados: painelDados };
   return `
-  <main class="tela estudio" id="t-artes">
-    <header class="barra"><button class="link" data-ir="painel">‹ Painel</button><span class="salvo" id="salvo" aria-live="polite"></span></header>
-    <h1>Sua tabela de preços</h1>
-    <div class="est-grade">
+    <div class="est-grade ${recolhida ? 'recolhida' : ''}">
       <div class="est-palco">
-        <div class="previa"><canvas id="cv-arte" role="img" aria-label="Prévia da sua tabela de preços"></canvas></div>
+        <div class="previa"><canvas id="cv-arte" role="img" aria-label="Prévia da sua tabela de preços"></canvas>
+          <button class="recolher" id="recolher" aria-expanded="${!recolhida}">${recolhida ? 'Mostrar prévia' : 'Diminuir prévia'}</button></div>
         <div class="abas" role="tablist" aria-label="Ajustes da tabela">${ABAS.map(([k, t]) =>
           `<button role="tab" id="aba-${k}" aria-controls="painel" aria-selected="${k === aba}" class="${k === aba ? 'on' : ''}" data-aba="${k}">${t}</button>`).join('')}</div>
       </div>
       <section class="est-painel" id="painel" role="tabpanel" aria-labelledby="aba-${aba}">${paineis[aba]()}</section>
     </div>
-    <div class="est-acoes">
+    <div class="acoes-fixas"><div class="botoes">
       <button class="btn ${share ? 'alt' : ''}" id="baixar">Baixar imagem</button>
       ${share ? '<button class="btn" id="compartilhar">Compartilhar</button>' : ''}
-    </div>
-    <p class="toast" id="toast" role="status" aria-live="polite" hidden></p>
-  </main>`;
+    </div></div>`;
 }
 
 export function depois() { pintar(); }
 
-function toast(t) {
-  const el = document.getElementById('toast'); if (!el) return;
-  el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { el.hidden = true; }, 3500);
-}
+const toast = t => X.toast(t);
 function redesenhar() { const y = scrollY; X.desenhar(); scrollTo(0, y); }
 
 // ---------- Eventos ----------
 export async function clique(b) {
   const d = b.dataset;
+  if (b.id === 'recolher') { recolhida = !recolhida; redesenhar(); return true; }
   if (d.aba) { aba = d.aba; redesenhar(); document.getElementById('aba-' + aba)?.focus(); return true; }
   if (d.modelo) { if (A.modelo !== d.modelo) { A.modelo = d.modelo; A.cor = 0; salvar(); } redesenhar(); return true; }
   if (d.cor !== undefined) { A.cor = +d.cor; salvar(); redesenhar(); return true; }
@@ -247,6 +241,7 @@ async function exportar(compartilhar) {
   const nome = 'tabela-de-precos-' + ((X.est.perfil.estudio || 'estudio').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase() || 'estudio') + '.png';
   const arq = new File([blob], nome, { type: 'image/png' });
   X.evento('arte', { acao: compartilhar ? 'compartilhar' : 'baixar', modelo: A.modelo, fmt: A.fmt, pro: X.pro() });
+  if (!A.exportou) { A.exportou = true; salvar(); }
   if (compartilhar && navigator.canShare?.({ files: [arq] })) {
     try { await navigator.share({ files: [arq], title: 'Tabela de preços' }); } catch {}
     return;

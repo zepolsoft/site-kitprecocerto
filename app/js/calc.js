@@ -22,7 +22,9 @@ export const LIMITE_GRATIS = 4;
 
 const n = v => (Number.isFinite(+v) ? +v : 0);
 
-export const fixos = p => CUSTOS.reduce((a, [k]) => a + n(p.custos_fixos?.[k]), 0);
+// Custos fixos: soma dos detalhes, ou o total que ela informou (quem não sabe detalhar)
+export const somaDetalhes = p => CUSTOS.reduce((a, [k]) => a + n(p.custos_fixos?.[k]), 0);
+export const fixos = p => somaDetalhes(p) || n(p.custos_fixos?.total);
 export const horasMes = p => n(p.dias_mes) * n(p.horas_dia);
 export const horaPronta = p => n(p.meta_ganho) > 0 && n(p.dias_mes) > 0 && n(p.horas_dia) > 0;
 export const valorHora = p => (fixos(p) + n(p.meta_ganho)) / Math.max(1, horasMes(p));
@@ -77,6 +79,9 @@ export function situacao(p, s) {
 }
 
 // Aceita "12,50", "12.50", "R$ 12" etc.
+// Mostra número no formato brasileiro (1.200 · 3,5)
+export const formatar = v => (v === null || v === undefined || v === '' || !Number.isFinite(+v)) ? '' : (+v).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+
 export function numero(txt) {
   const t = String(txt ?? '').replace(/[^\d,.-]/g, '').trim();
   if (!t) return null;
