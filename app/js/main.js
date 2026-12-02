@@ -1,4 +1,4 @@
-import { enviarCodigo, confirmarCodigo, sessaoAtual, sair, db, evento } from './supa.js';
+import { enviarCodigo, confirmarCodigo, sessaoDoLink, sessaoAtual, sair, db, evento } from './supa.js';
 
 const app = document.getElementById('app');
 const est = { tela: 'carregando', email: '', perfil: null, erro: '', aviso: '', espera: 0, ocupado: false };
@@ -30,7 +30,7 @@ const telas = {
                  value="${esc(est.email)}" placeholder="voce@exemplo.com"></label>
         ${msg()}
         <button class="btn" ${est.ocupado ? 'disabled' : ''}>${est.ocupado ? 'Enviando...' : 'Receber código'}</button>
-        <p class="nota">Enviamos um código de 6 dígitos para o seu e-mail. Ao continuar, você aceita os
+        <p class="nota">Enviamos um e-mail de acesso, sem senha. Ao continuar, você aceita os
           <a href="/termos.html">termos de uso</a> e a <a href="/privacidade.html">política de privacidade</a>.</p>
       </form>
     </main>`,
@@ -39,7 +39,7 @@ const telas = {
     <main class="tela entrar">
       <div class="topo">${logo}<span>Preço Certo Unhas</span></div>
       <h1>Confira seu e-mail</h1>
-      <p class="sub">Mandamos um código para <b>${esc(est.email)}</b>. Olhe também a caixa de spam e promoções.</p>
+      <p class="sub">Mandamos um e-mail para <b>${esc(est.email)}</b>. Toque no link do e-mail ou digite aqui o código, se ele vier no e-mail. Olhe também o spam e as promoções.</p>
       <form id="f-codigo" class="cartao" novalidate>
         <label class="campo">Código
           <input id="codigo" class="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*"
@@ -173,6 +173,9 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('/app/sw.js',
 
 // ---------- Início ----------
 (async () => {
+  try {
+    if (await sessaoDoLink()) { evento('login', { via: 'link' }); return await abrirPainel(); }
+  } catch (e) { return ir('entrar', { erro: e.message }); }
   if (!sessaoAtual()) return ir('entrar');
   try { await abrirPainel(); } catch (e) { await sair(); ir('entrar', { erro: e.status === 401 || e.status === 400 ? 'Sua sessão terminou. Entre de novo.' : e.message }); }
 })();

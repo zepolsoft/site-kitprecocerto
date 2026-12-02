@@ -17,24 +17,32 @@ O app não consegue mudar `plano` nem `pack_canva`: só o webhook da Kiwify (eta
 - Email OTP length: **6**
 - Email OTP expiration: **3600** segundos (1 hora)
 
-**Authentication > Emails > Templates**: troque o texto dos modelos **Confirm signup** e **Magic Link** pelo abaixo.
+**Por enquanto (sem SMTP próprio):** o Supabase manda o e-mail padrão, com um **link** de acesso.
+O app já aceita esse link: tocar nele faz o login. Não precisa mudar nada.
+
+**Depois de ligar o Brevo (SMTP próprio)**, os modelos ficam editáveis. Aí troque os modelos
+**Confirm sign up** e **Magic link or OTP** pelo texto abaixo, para o e-mail trazer também o código.
 Assunto: `Seu código do Preço Certo Unhas: {{ .Token }}`
 
 ```html
 <div style="font-family:Arial,sans-serif;max-width:480px;margin:0 auto;color:#22131a">
-  <h2 style="color:#4a1028">Seu código de acesso</h2>
-  <p>Digite este código no app Preço Certo Unhas:</p>
+  <h2 style="color:#4a1028">Seu acesso ao Preço Certo Unhas</h2>
+  <p>Toque no botão para entrar:</p>
+  <p><a href="{{ .ConfirmationURL }}" style="background:#6d1a3c;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;display:inline-block">Entrar no app</a></p>
+  <p>Ou digite este código no app:</p>
   <p style="font-size:32px;font-weight:bold;letter-spacing:6px;color:#4a1028">{{ .Token }}</p>
-  <p style="color:#6c5560;font-size:13px">O código vale por 1 hora. Se você não pediu, ignore este e-mail.</p>
+  <p style="color:#6c5560;font-size:13px">Vale por 1 hora. Se você não pediu, ignore este e-mail.</p>
 </div>
 ```
 
-O primeiro acesso de uma pessoa usa o modelo **Confirm signup**; os seguintes usam **Magic Link**. Por isso os dois.
+O primeiro acesso de uma pessoa usa o modelo **Confirm sign up**; os seguintes usam **Magic link or OTP**. Por isso os dois.
 
 ## 3. Endereços
 **Authentication > URL Configuration**
 - Site URL: `https://kitprecocerto.com.br/app/`
-- Redirect URLs: `https://kitprecocerto.com.br/app/`
+- Redirect URLs (adicione os dois):
+  - `https://kitprecocerto.com.br/app/`
+  - `http://localhost:8000/app/` (para testar no seu computador)
 
 ## 4. E-mail (antes do lançamento)
 O e-mail padrão do Supabase manda poucos e-mails por hora: serve para testar, não para lançar.

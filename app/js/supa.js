@@ -45,8 +45,29 @@ function traduzir(msg) {
 
 // ---------- Login por código ----------
 export async function enviarCodigo(email) {
-  await pedir('/auth/v1/otp', { method: 'POST', headers: base,
+  // redirect_to: para onde o link do e-mail leva (precisa estar em Redirect URLs no Supabase)
+  const volta = encodeURIComponent(location.origin + '/app/');
+  await pedir('/auth/v1/otp?redirect_to=' + volta, { method: 'POST', headers: base,
     body: JSON.stringify({ email, create_user: true }) });
+}
+
+// Login pelo link do e-mail: o Supabase devolve a sessão no endereço (#access_token=...)
+export async function sessaoDoLink() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  const limpar = () => { try { history.replaceState(null, '', location.pathname + location.search); } catch {} };
+  if (h.get('error') || h.get('error_description')) {
+    limpar();
+    const cod = h.get('error_code') || '';
+    throw new Error(cod.includes('expired') ? 'Esse link expirou ou já foi usado. Peça um novo código.' : 'Não foi possível entrar por esse link. Peça um novo código.');
+  }
+  const at = h.get('access_token');
+  if (!at) return null;
+  limpar();
+  const user = await pedir('/auth/v1/user', { headers: { ...base, Authorization: 'Bearer ' + at } });
+  const s = montarSessao({ access_token: at, refresh_token: h.get('refresh_token'),
+    expires_at: Number(h.get('expires_at')) || undefined, expires_in: Number(h.get('expires_in')) || 3600, user });
+  gravarSessao(s);
+  return s;
 }
 
 export async function confirmarCodigo(email, token) {
