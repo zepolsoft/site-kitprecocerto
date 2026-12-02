@@ -52,3 +52,12 @@ Antes da etapa 6: criar conta no Brevo, autenticar o domínio `kitprecocerto.com
 ## Chaves
 - `app/js/config.js` usa a **publishable key**. Ela é pública por natureza.
 - A chave **secret / service_role** nunca vai para o site nem para o GitHub. Ela só será usada no webhook (etapa 5).
+
+## 002 — Estúdio de artes (rodar uma vez)
+
+No SQL Editor, cole e rode `supabase/002_estudio.sql`. Ele:
+- cria `servicos.grupo` (o grupo do serviço na tabela de preços) e preenche os serviços que já existem pelo nome;
+- cria `perfis.arte` (as escolhas do estúdio: modelo, cor, formato, o que aparece), com limite de tamanho;
+- libera o app para editar só essa coluna nova.
+
+As fotos e o logo NÃO vão para o banco: ficam no aparelho da usuária.

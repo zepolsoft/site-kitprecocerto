@@ -26,13 +26,13 @@ export const MODELOS = [
     f: { t1: ['Cinzel', '600'], t2: ['Great Vibes', '400'], item: ['Montserrat', '500'], preco: ['Montserrat', '600'], grupo: ['Cinzel', '600'], cta: ['Great Vibes', '400'], marca: ['Montserrat', '600'] },
     cores: [{ n: 'Dourado', bg: '#141210', bg2: '#060505', ink: '#f6efe3', ac: '#d9b46a', ac2: '#8f6a2c' },
             { n: 'Rosé gold', bg: '#17110f', bg2: '#070404', ink: '#f8ece8', ac: '#e3a596', ac2: '#9b5f52' },
-            { n: 'Prata', bg: '#141619', bg2: '#05070a', ink: '#eef0f3', ac: '#cfd3d9', ac2: '#7d848e' }] },
+            { n: 'Champanhe', bg: '#1a1714', bg2: '#080706', ink: '#f7f0e4', ac: '#e8d3a8', ac2: '#a8905f' }] },
   { id: 'nude', nome: 'Nude minimalista', fundo: 'nude', titulo: 'editorial', marca: 'caps', grupo: 'caps', item: 'plain', foto: 'arch', rodape: 'text', esquerda: true,
     f: { t1: ['Playfair Display', '500'], t2: ['Playfair Display', 'italic 500'], item: ['Montserrat', '500'], preco: ['Montserrat', '600'], grupo: ['Montserrat', '700'], cta: ['Playfair Display', 'italic 500'], marca: ['Montserrat', '600'] },
     cores: [{ n: 'Nude', bg: '#f1e8de', bg2: '#e4d3c2', ink: '#45362b', ac: '#9b7556', ac2: '#cdb59c' },
             { n: 'Terracota', bg: '#f5e8dc', bg2: '#ebcdb7', ink: '#4f2a1e', ac: '#b8613f', ac2: '#dfa486' },
             { n: 'Oliva', bg: '#eeede4', bg2: '#d9d8c6', ink: '#30352a', ac: '#6f7a4c', ac2: '#b5b99a' }] },
-  { id: 'vinho', nome: 'Vinho elegante', fundo: 'moldura', titulo: 'frame', marca: 'script', grupo: 'script', item: 'leader', foto: 'circles', rodape: 'pill', ouro: true,
+  { id: 'vinho', nome: 'Vinho elegante', escala: 1.16, fundo: 'moldura', titulo: 'frame', marca: 'script', grupo: 'script', item: 'leader', foto: 'circles', rodape: 'pill', ouro: true,
     f: { t1: ['Cormorant Garamond', '600'], t2: ['Cormorant Garamond', '600'], item: ['Cormorant Garamond', '600'], preco: ['Cormorant Garamond', '700'], grupo: ['Great Vibes', '400'], cta: ['Great Vibes', '400'], marca: ['Great Vibes', '400'] },
     cores: [{ n: 'Vinho', bg: '#5a1430', bg2: '#2c0815', ink: '#fbefe8', ac: '#e3bf78', ac2: '#a77d35' },
             { n: 'Esmeralda', bg: '#114a3f', bg2: '#05211c', ink: '#f2f1e6', ac: '#e0c07c', ac2: '#a5843e' },
@@ -53,7 +53,7 @@ export const MODELOS = [
             { n: 'Rosa bebê', bg: '#fbe6ee', bg2: '#f4cadb', ink: '#4f2638', ac: '#d0598a', ac2: '#f1a8c4' },
             { n: 'Menta', bg: '#e3f3ec', bg2: '#c6e6d7', ink: '#1f3d31', ac: '#3f9473', ac2: '#9ed6bd' }] },
   { id: 'marmore', nome: 'Mármore', fundo: 'marmore', titulo: 'frame', marca: 'caps', grupo: 'lines', item: 'leader', foto: 'circles', rodape: 'outline',
-    f: { t1: ['Italiana', '400'], t2: ['Italiana', '400'], item: ['Montserrat', '500'], preco: ['Montserrat', '600'], grupo: ['Italiana', '400'], cta: ['Italiana', '400'], marca: ['Montserrat', '600'] },
+    f: { t1: ['Cinzel', '500'], t2: ['Cinzel', '500'], item: ['Montserrat', '500'], preco: ['Montserrat', '600'], grupo: ['Cinzel', '600'], cta: ['Cormorant Garamond', 'italic 500'], marca: ['Montserrat', '600'] },
     cores: [{ n: 'Rosé gold', bg: '#f7f4f1', bg2: '#ebe5e0', ink: '#3b3032', ac: '#b8796b', ac2: '#dcb0a5' },
             { n: 'Preto', bg: '#f6f6f5', bg2: '#e6e6e4', ink: '#1d1d1f', ac: '#1d1d1f', ac2: '#8a8a8c' },
             { n: 'Sálvia', bg: '#f4f5f1', bg2: '#e3e6dd', ink: '#2d3328', ac: '#6c8361', ac2: '#b0c1a6' }] }
@@ -224,33 +224,40 @@ export function desenhar(canvas, Q) {
   const fotoH = { circles: 230, arch: 360, blob: 300, polaroid: 260 }[M.foto];
   let usaFotos = mostrar.fotos;
   if (usaFotos) B.push({ id: 'fotos', h: fotoH });
-  const linhaH = M.item === 'tag' ? 84 : M.item === 'center' ? 70 : 66, grupoH = M.grupo === 'pill' || M.grupo === 'stripe' ? 92 : 84;
+  const esc = M.escala || 1, linhaH = (M.item === 'tag' ? 84 : M.item === 'center' ? 70 : 66) * esc, grupoH = M.grupo === 'pill' || M.grupo === 'stripe' ? 92 : 84;
   const listaH = nItens * linhaH + nGrupos * grupoH + (M.cartao ? 70 : 0);
-  B.push({ id: 'lista', h: listaH });
-  if (info.length) B.push({ id: 'info', h: info.length * 44 });
+  B.push({ id: 'lista', h: listaH, main: true });
+  if (info.length) B.push({ id: 'info', h: info.length * 50, main: true });
   const temRod = rodape.cta || rodape.wa || rodape.extra;
-  if (temRod) B.push({ id: 'rodape', h: (rodape.cta ? 96 : 0) + (rodape.wa ? 100 : 0) + (rodape.extra ? 50 : 0) });
+  if (temRod) B.push({ id: 'rodape', h: (rodape.cta ? 96 : 0) + (rodape.wa ? 100 : 0) + (rodape.extra ? 50 : 0), main: true });
 
   const topo = pad + (M.fundo === 'floral' ? 40 : 0), base = H - pad - seloH + (selo ? 20 : 0);
   const disp = base - topo, GAP = 46;
   const medir = () => B.reduce((a, b) => a + b.h, 0) + GAP * (B.length - 1);
-  let k = Math.min(1.3, disp / medir());
-  if (usaFotos && k < ((Q.fmt || 0) > 0 ? 0.85 : 0.66)) { B.splice(B.findIndex(b => b.id === 'fotos'), 1); usaFotos = false; k = Math.min(1.3, disp / medir()); }
-  const sobra = disp - medir() * k;
-  const extra = sobra / (B.length + 1);
+  let k0 = Math.min(1.3, disp / medir());
+  if (usaFotos && k0 < ((Q.fmt || 0) > 0 ? 0.85 : 0.62)) { B.splice(B.findIndex(b => b.id === 'fotos'), 1); usaFotos = false; k0 = Math.min(1.3, disp / medir()); }
+  // Com muitos serviços, título e fotos encolhem primeiro: a lista é o que a cliente lê
+  let kd = k0, kl = k0;
+  if (k0 < 1) {
+    const deco = B.filter(b => !b.main).reduce((a, b) => a + b.h, 0) + GAP * (B.length - 1), main = B.filter(b => b.main).reduce((a, b) => a + b.h, 0);
+    kd = Math.max(0.55, k0 * 0.82); kl = Math.min(1.1, (disp - deco * kd) / main);
+    if (kl < k0) { kd = kl = k0; }
+  }
+  const usado = B.reduce((a, b) => a + b.h * (b.main ? kl : kd), 0) + GAP * kd * (B.length - 1);
+  const extra = Math.max(0, disp - usado) / (B.length + 1);
   let y = topo + extra * 0.8;
 
   const corPreco = M.id === 'pink' ? cor.bg2 : cor.ink;
   for (const b of B) {
-    const h = b.h * k;
+    const k = b.main ? kl : kd, h = b.h * k;
     c.save(); c.textAlign = esq ? 'left' : 'center'; c.textBaseline = 'alphabetic';
     if (b.id === 'marca') {
       let yy = y;
       if (temLogo) {
-        const r = 62 * k, cy = yy + r;
-        c.beginPath(); c.arc(W / 2, cy, r, 0, 7); c.fillStyle = tinta(M, cor, cy - r, cy + r); c.fill();
-        if (Q.logoImg) { c.save(); c.beginPath(); c.arc(W / 2, cy, r - 4, 0, 7); c.clip(); foto(Q.logoImg, W / 2 - r, cy - r, 2 * r, 2 * r, cor.ac); c.restore(); }
-        else { const ini = (Q.est || '').split(/\s+/).filter(w => w.length > 2).map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'PC'; c.fillStyle = M.id === 'pink' ? cor.bg : cor.bg; c.textAlign = 'center'; c.font = fnt(M.f.t1, r * 0.85); c.textBaseline = 'middle'; c.fillText(ini, W / 2, cy + 2); c.textBaseline = 'alphabetic'; c.textAlign = esq ? 'left' : 'center'; }
+        const r = 62 * k, cy = yy + r, lx = esq ? pad + r : W / 2;
+        c.beginPath(); c.arc(lx, cy, r, 0, 7); c.fillStyle = tinta(M, cor, cy - r, cy + r); c.fill();
+        if (Q.logoImg) { c.save(); c.beginPath(); c.arc(lx, cy, r - 4, 0, 7); c.clip(); foto(Q.logoImg, lx - r, cy - r, 2 * r, 2 * r, cor.ac); c.restore(); }
+        else { const ini = (Q.est || '').split(/\s+/).filter(w => w.length > 2).map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'PC'; c.fillStyle = M.id === 'pink' ? cor.bg : cor.bg; c.textAlign = 'center'; c.font = fnt(M.f.t1, r * 0.85); c.textBaseline = 'middle'; c.fillText(ini, lx, cy + 2); c.textBaseline = 'alphabetic'; c.textAlign = esq ? 'left' : 'center'; }
         yy += 150 * k;
       }
       if (Q.est) {
@@ -292,8 +299,8 @@ export function desenhar(canvas, Q) {
     if (b.id === 'fotos') {
       const fs = (Q.fotos || []).slice(0, 3);
       if (M.foto === 'circles') {
-        const d = 210 * k, gap = 36 * k, tot = 3 * d + 2 * gap; let x = W / 2 - tot / 2;
-        for (let i = 0; i < 3; i++) {
+        const n = fs.length || 3, d = (n === 1 ? 260 : 210) * k, gap = 36 * k, tot = n * d + (n - 1) * gap; let x = W / 2 - tot / 2;
+        for (let i = 0; i < n; i++) {
           const cx = x + d / 2, cy = y + h / 2;
           c.save(); c.beginPath(); c.arc(cx, cy, d / 2, 0, 7); c.clip(); foto(fs[i], cx - d / 2, cy - d / 2, d, d, cor.ac); c.restore();
           c.beginPath(); c.arc(cx, cy, d / 2 + 5 * k, 0, 7); c.lineWidth = 7 * k; c.strokeStyle = M.ouro ? tinta(M, cor, cy - d / 2, cy + d / 2) : (M.id === 'marmore' ? cor.ac : '#fff'); c.stroke();
@@ -310,8 +317,8 @@ export function desenhar(canvas, Q) {
         c.save(); c.beginPath(); c.arc(cx, cy, r, 0, 7); c.clip(); foto(fs[0], cx - r, cy - r, 2 * r, 2 * r, cor.ac); c.restore();
         c.beginPath(); c.arc(cx, cy, r + 6 * k, 0, 7); c.lineWidth = 5 * k; c.strokeStyle = '#fff'; c.stroke();
       } else if (M.foto === 'polaroid') {
-        const d = 220 * k, gap = 28 * k, tot = 3 * d + 2 * gap; let x = W / 2 - tot / 2;
-        [-0.07, 0.04, -0.03].forEach((ang, i) => {
+        const n = fs.length || 3, d = 220 * k, gap = 28 * k, tot = n * d + (n - 1) * gap; let x = W / 2 - tot / 2;
+        [-0.07, 0.04, -0.03].slice(0, n).forEach((ang, i) => {
           c.save(); c.translate(x + d / 2, y + h / 2); c.rotate(ang); c.shadowColor = 'rgba(0,0,0,.28)'; c.shadowBlur = 22 * k; c.shadowOffsetY = 8 * k;
           c.fillStyle = '#fff'; rr(-d / 2, -d / 2, d, d + 20 * k, 10 * k); c.fill(); c.shadowColor = 'transparent';
           c.beginPath(); rr(-d / 2 + 12 * k, -d / 2 + 12 * k, d - 24 * k, d - 24 * k, 6 * k); c.clip(); foto(fs[i], -d / 2 + 12 * k, -d / 2 + 12 * k, d - 24 * k, d - 24 * k, cor.bg); c.restore();
@@ -328,8 +335,8 @@ export function desenhar(canvas, Q) {
           const gy = yy + grupoH * k / 2 + (gi ? 4 * k : 0);
           c.textBaseline = 'middle';
           if (M.grupo === 'pill') {
-            sp(3 * k); const z = caber(gr.t, M.f.grupo, 30 * k, lw * 0.6); c.font = fnt(M.f.grupo, z); const w = c.measureText(gr.t).width + 54 * k;
-            c.fillStyle = cor.ac; rr(x0, gy - 26 * k, w, 52 * k, 26 * k); c.fill(); c.fillStyle = '#fff'; c.textAlign = 'left'; c.fillText(gr.t, x0 + 27 * k, gy + 1); sp(0);
+            sp(3 * k); const z = caber(gr.t, M.f.grupo, 34 * k, lw * 0.6); c.font = fnt(M.f.grupo, z); const w = c.measureText(gr.t).width + 60 * k;
+            c.fillStyle = cor.ac; rr(x0, gy - 30 * k, w, 60 * k, 30 * k); c.fill(); c.fillStyle = '#fff'; c.textAlign = 'left'; c.fillText(gr.t, x0 + 27 * k, gy + 1); sp(0);
           } else if (M.grupo === 'lines') {
             sp(10 * k); const tt = gr.t.toUpperCase(); const z = caber(tt, M.f.grupo, 32 * k, lw * 0.7); c.font = fnt(M.f.grupo, z); const w = c.measureText(tt).width;
             c.fillStyle = M.ouro ? tinta(M, cor, gy - z, gy + z) : cor.ac; c.textAlign = 'center'; c.fillText(tt, W / 2, gy); sp(0);
@@ -359,10 +366,10 @@ export function desenhar(canvas, Q) {
             c.fillStyle = '#fff'; rr(x1 - wp, cy - 28 * k, wp, 56 * k, 28 * k); c.fill(); c.fillStyle = corPreco; c.textAlign = 'center'; c.fillText(pr, x1 - wp / 2, cy + 1);
             const z = caber(it.n, M.f.item, 38 * k, lw - wp - 30 * k); c.fillStyle = cor.ink; c.textAlign = 'left'; c.fillText(it.n, x0, cy);
           } else {
-            c.font = fnt(M.f.preco, 38 * k); const wp = c.measureText(pr).width;
+            c.font = fnt(M.f.preco, 38 * k * esc); const wp = c.measureText(pr).width;
             c.fillStyle = M.ouro ? tinta(M, cor, cy - 20 * k, cy + 20 * k) : cor.ink; c.textAlign = 'right'; c.fillText(pr, x1, cy);
             const nm = M.grupo === 'lines' && M.id !== 'borboleta' ? it.n.toUpperCase() : it.n; if (nm !== it.n) sp(3 * k);
-            caber(nm, M.f.item, 37 * k, lw - wp - 60 * k); c.fillStyle = cor.ink; c.textAlign = 'left'; c.fillText(nm, x0, cy); const wn = c.measureText(nm).width; sp(0);
+            caber(nm, M.f.item, 37 * k * esc, lw - wp - 60 * k); c.fillStyle = cor.ink; c.textAlign = 'left'; c.fillText(nm, x0, cy); const wn = c.measureText(nm).width; sp(0);
             if (M.item === 'leader') {
               c.fillStyle = hexA(M.ouro ? cor.ac : cor.ink, 0.45);
               for (let x = x0 + wn + 18 * k; x < x1 - wp - 16 * k; x += 13 * k) { c.beginPath(); c.arc(x, cy + 10 * k, 2 * k, 0, 7); c.fill(); }
@@ -373,11 +380,11 @@ export function desenhar(canvas, Q) {
       });
     }
     if (b.id === 'info') {
-      info.forEach((t, i) => { const z = caber(t, M.f.item, 30 * k, iw); c.fillStyle = hexA(cor.ink, 0.8); c.fillText(t, ax, y + 30 * k + i * 44 * k); });
+      info.forEach((t, i) => { const z = caber(t, M.f.item, 34 * k, iw); c.fillStyle = hexA(cor.ink, 0.82); c.fillText(t, ax, y + 34 * k + i * 50 * k); });
     }
     if (b.id === 'rodape') {
       let yy = y;
-      if (rodape.cta) { const z = caber(rodape.cta, M.f.cta, (/Italiana|Playfair/.test(M.f.cta[0]) ? 58 : 80) * k, iw); c.fillStyle = M.ouro ? tinta(M, cor, yy, yy + z) : (M.id === 'pink' ? cor.ac2 : cor.ac); c.fillText(rodape.cta, ax, yy + z * 0.85); yy += 96 * k; }
+      if (rodape.cta) { const z = caber(rodape.cta, M.f.cta, (/Italiana|Playfair|Cormorant/.test(M.f.cta[0]) ? 58 : 80) * k, iw); c.fillStyle = M.ouro ? tinta(M, cor, yy, yy + z) : (M.id === 'pink' ? cor.ac2 : cor.ac); c.fillText(rodape.cta, ax, yy + z * 0.85); yy += 96 * k; }
       if (rodape.wa) {
         const t = 'WhatsApp  ' + rodape.wa; c.font = fnt(['Montserrat', '700'], 34 * k); const w = Math.min(iw, c.measureText(t).width + 120 * k), hh = 78 * k, x = esq ? pad : W / 2 - w / 2;
         const claro = M.rodape === 'pillClaro', contorno = M.rodape === 'outline', texto = M.rodape === 'text';
@@ -395,7 +402,7 @@ export function desenhar(canvas, Q) {
       if (rodape.extra) { c.textBaseline = 'middle'; caber(rodape.extra, ['Montserrat', '500'], 27 * k, iw); c.fillStyle = hexA(cor.ink, 0.8); c.textAlign = esq ? 'left' : 'center'; c.fillText(rodape.extra, ax, yy + 22 * k); }
     }
     c.restore();
-    y += h + GAP * k + extra;
+    y += h + GAP * kd + extra;
   }
 
   if (selo) { // selo do plano grátis: pequeno, na cor do modelo

@@ -8,11 +8,14 @@ export const CUSTOS = [
   ['outros', 'Outros fixos', 'Limpeza, apps, cursos, manutenção']
 ];
 
-// Sugestões: [nome, minutos, material R$]
+// Grupos da tabela de preços (aparecem como títulos na arte)
+export const GRUPOS = ['Unhas simples', 'Alongamento', 'Manutenção', 'Extras'];
+
+// Sugestões: [nome, minutos, material R$, grupo]
 export const SUGESTOES = [
-  ['Mão', 45, 4], ['Pé', 45, 4], ['Pé e mão', 75, 6], ['Esmaltação em gel', 40, 5],
-  ['Banho de gel', 60, 8], ['Gel na tip', 90, 12], ['Fibra de vidro', 120, 18], ['Manutenção', 75, 8],
-  ['Blindagem', 60, 7], ['Nail art (por unha)', 10, 2], ['Spa dos pés', 40, 6]
+  ['Mão', 45, 4, 0], ['Pé', 45, 4, 0], ['Pé e mão', 75, 6, 0], ['Esmaltação em gel', 40, 5, 0],
+  ['Banho de gel', 60, 8, 1], ['Gel na tip', 90, 12, 1], ['Fibra de vidro', 120, 18, 1], ['Manutenção', 75, 8, 2],
+  ['Blindagem', 60, 7, 1], ['Nail art (por unha)', 10, 2, 3], ['Spa dos pés', 40, 6, 3]
 ];
 
 export const LIMITE_GRATIS = 4;

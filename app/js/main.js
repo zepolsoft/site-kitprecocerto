@@ -1,6 +1,6 @@
 import { enviarCodigo, confirmarCodigo, sessaoDoLink, sessaoAtual, sair, db, evento } from './supa.js';
 import * as C from './calc.js';
-import * as A from './arte.js';
+import * as Artes from './artes.js';
 
 const app = document.getElementById('app');
 const est = { tela: 'carregando', email: '', perfil: null, servicos: [], erro: '', aviso: '', espera: 0, ocupado: false };
@@ -18,7 +18,7 @@ function navegar(tela) {
   const h = tela === 'painel' ? '' : '#' + tela;
   if (location.hash !== h) history.pushState(null, '', location.pathname + location.search + h);
   ir(tela); scrollTo(0, 0);
-  if (tela === 'artes') A.carregarFontes().then(pintarArte);
+  if (tela === 'artes') Artes.entrar();
   if (tela === 'diagnostico') evento('diagnostico', { ganho: Math.round(C.ganhoMes(est.perfil, est.servicos)), servicos: est.servicos.length });
 }
 window.addEventListener('popstate', () => {
@@ -35,7 +35,7 @@ function desenhar() {
   if (foco) foco.focus();
   if (est.tela === 'hora') atualizarHora();
   if (est.tela === 'servicos') est.servicos.forEach(atualizarServico);
-  if (est.tela === 'artes') pintarArte();
+  if (est.tela === 'artes') Artes.depois();
 }
 
 const msg = () => `${est.erro ? `<p class="msg erro" role="alert">${esc(est.erro)}</p>` : ''}${est.aviso ? `<p class="msg ok" role="status">${esc(est.aviso)}</p>` : ''}`;
@@ -200,6 +200,7 @@ const telas = {
             ${campo('Quantos por mês', 'data-s="qtd_mes"', s.qtd_mes, { suf: 'vezes' })}
             ${campo('Concorrente cobra', 'data-s="preco_concorrente" placeholder="opcional"', s.preco_concorrente, { pre: 'R$' })}
           </div>
+          ${grupoServico(s)}
           <div class="saida" id="o-${s.id}" aria-live="polite"></div>
         </article>`).join('') : '<p class="vazio">Nenhum serviço ainda. Toque em um dos botões acima.</p>'}
       </div>
@@ -240,133 +241,21 @@ const telas = {
     </main>`;
   },
 
-  artes: () => {
-    const a = arte(), P = pro(), p = est.perfil, ef = A.efetivo(dadosArte());
-    const trava = '<span class="cad" aria-hidden="true">🔒</span>';
-    const chips = (lista, atual, attr, bloq = () => false) => lista.map(([v, t], i) =>
-      `<button class="chip ${v === atual ? 'on' : ''} ${bloq(v, i) ? 'bloq' : ''}" data-${attr}="${v}" aria-pressed="${v === atual}">${t}${bloq(v, i) ? ' ' + trava : ''}</button>`).join('');
-    const itens = a.itens;
-    return `
-    <main class="tela calc" id="t-artes">
-      <header class="barra"><button class="link" data-ir="painel">‹ Painel</button><span class="salvo" id="salvo" aria-live="polite"></span></header>
-      <h1>Sua tabela para postar</h1>
-      <p class="sub">Escolha o estilo e baixe a imagem pronta para os stories${P ? ' ou o feed' : ''}.</p>
-      <div class="previa"><canvas id="cv-arte" role="img" aria-label="Prévia da sua tabela de preços"></canvas></div>
-      <div class="acoes">
-        <button class="btn" id="baixar">Baixar imagem</button>
-        ${navigator.canShare ? '<button class="btn alt" id="compartilhar">Compartilhar</button>' : ''}
-      </div>
-      ${P ? '' : '<p class="nota centro-t">No grátis, a imagem sai com uma marquinha discreta embaixo.</p>'}
-      <p class="msg ok" id="arte-msg" role="status" hidden></p>
-
-      <section class="cartao">
-        <h2>Estilo</h2>
-        <div class="estilos">${A.STL.map((y, i) => { const b = !P && !y.free, c = A.PAL[y.pal]; return `
-          <button class="estilo ${i === ef.st ? 'on' : ''} ${b ? 'bloq' : ''}" data-st="${i}" aria-pressed="${i === ef.st}">
-            <span class="sw" style="background:linear-gradient(135deg,${c.bg} 55%,${c.ac} 55%)"></span>${y.n}${b ? ' ' + trava : ''}</button>`; }).join('')}</div>
-        <h2>Cor</h2>
-        <div class="cores">${A.PAL.map((c, i) => { const b = !P && !A.FREEPAL.includes(i); return `
-          <button class="cor ${i === ef.pal ? 'on' : ''} ${b ? 'bloq' : ''}" data-pal="${i}" aria-pressed="${i === ef.pal}" aria-label="${c.n}${b ? ' (PRO)' : ''}" title="${c.n}"
-            style="background:linear-gradient(135deg,${c.bg} 50%,${c.ac} 50%)">${b ? trava : ''}</button>`; }).join('')}</div>
-      </section>
-
-      <section class="cartao">
-        <h2>Serviços e preços</h2>
-        <p class="nota">Qual preço mostrar? Use o preço certo quando decidir reajustar.</p>
-        <div class="chips">${chips([[0, 'O que cobro hoje'], [1, 'Preço certo']], a.pm, 'pm')}</div>
-        <div class="itens">${itens.map((it, i) => { const fora = !P && i >= A.LIMITE_ITENS_GRATIS; return `
-          <div class="item ${fora ? 'fora' : ''}"><input aria-label="Serviço ${i + 1}" data-it="${i}" data-f="n" maxlength="40" value="${esc(it.n)}">
-            <span class="entrada"><i>R$</i><input aria-label="Preço de ${esc(it.n)}" data-it="${i}" data-f="p" inputmode="decimal" value="${esc(num(it.p))}"></span>
-            <button class="x" data-rm="${i}" aria-label="Tirar ${esc(it.n)} da arte">×</button></div>`; }).join('') || '<p class="vazio">Nenhum serviço. Cadastre em Meus serviços.</p>'}</div>
-        ${!P && itens.length > A.LIMITE_ITENS_GRATIS ? `<p class="trava-msg">No grátis, a arte mostra os ${A.LIMITE_ITENS_GRATIS} primeiros. No PRO, até ${A.LIMITE_ITENS}.</p>` : ''}
-        <div class="chips">
-          ${P && itens.length < A.LIMITE_ITENS ? '<button class="chip" id="add-item">+ Adicionar linha</button>' : ''}
-          <button class="chip" id="puxar">Puxar de novo dos meus serviços</button>
-          ${P ? `<label class="chip check"><input type="checkbox" id="cent" ${a.cent ? 'checked' : ''}> Mostrar centavos</label>` : ''}
-        </div>
-      </section>
-
-      <section class="cartao">
-        <h2>Seus dados na arte</h2>
-        <div class="duas">
-          <label class="campo">Nome do estúdio<input data-pf="estudio" maxlength="80" value="${esc(p.estudio)}" placeholder="${esc(p.nome || 'Seu estúdio')}"></label>
-          <label class="campo">WhatsApp<input data-pf="whatsapp" maxlength="30" inputmode="tel" value="${esc(p.whatsapp)}" placeholder="(11) 9 0000-0000"></label>
-          ${P ? `<label class="campo">Instagram<input data-pf="instagram" maxlength="60" value="${esc(p.instagram)}" placeholder="@seuestudio"></label>
-          <label class="campo">Endereço<input data-pf="endereco" maxlength="120" value="${esc(p.endereco)}" placeholder="Rua, número · bairro"></label>
-          <label class="campo">Frase de chamada<input data-ar="cta" maxlength="40" value="${esc(a.cta)}"></label>` : ''}
-        </div>
-      </section>
-
-      ${P ? `
-      <section class="cartao">
-        <h2>Formato</h2><div class="chips">${chips(A.FMT.map((f, i) => [i, f[0]]), a.fmt, 'fmt')}</div>
-        <h2>Título</h2><div class="chips">${chips(A.TXT.map((t, i) => [i, (t[0] + ' ' + t[1]) + (t[2] ? ' + aviso' : '')]), A.TXT.findIndex(t => t[0] === a.t1 && t[1] === a.t2 && t[2] === a.aviso), 'txt')}</div>
-        <h2>Letra</h2><div class="chips">${A.FON.map((f, i) => `<button class="chip ${i === a.font ? 'on' : ''}" data-font="${i}" aria-pressed="${i === a.font}" style="font-family:'${f.s}',cursive;font-size:19px">${f.n}</button>`).join('')}</div>
-        <h2>Logo</h2><div class="chips">${chips([['none', 'Sem logo'], ['ini', 'Iniciais'], ['img', logoImg ? 'Minha imagem' : 'Enviar imagem']], a.logo, 'logo')}</div>
-        <input type="file" id="logo-arq" accept="image/*" hidden>
-      </section>` : `
-      <section class="cartao teaser">
-        <h2>No PRO, a arte fica com a sua cara</h2>
-        <p class="nota">Sem a marquinha, com o seu logo, 6 estilos, 8 cores, 4 letras, formatos de feed e quadrado, até 12 serviços, Instagram e endereço.</p>
-        <span class="selo">O PRO chega na próxima etapa</span>
-      </section>`}
-    </main>`;
-  }
+  artes: () => Artes.html()
 };
 
-// ---------- Estúdio de artes ----------
-const CHAVE_ARTE = () => 'pcu.arte.' + uid(), CHAVE_LOGO = () => 'pcu.logo.' + uid();
-let logoImg = null;
-function arte() {
-  if (est.arte) { if (!est.arte.editado) est.arte.itens = itensDosServicos(est.arte.pm); return est.arte; }
-  let salvo = null;
-  try { salvo = JSON.parse(localStorage.getItem(CHAVE_ARTE())); } catch {}
-  est.arte = { ...A.PADRAO, ...(salvo || {}) };
-  if (!est.arte.editado || !Array.isArray(est.arte.itens)) est.arte.itens = itensDosServicos(est.arte.pm);
-  try { const u = localStorage.getItem(CHAVE_LOGO()); if (u) { const im = new Image(); im.onload = () => { logoImg = im; pintarArte(); }; im.src = u; } } catch {}
-  return est.arte;
+// ---------- Grupo do serviço (vira título na tabela de preços) ----------
+function grupoServico(s) {
+  const g = s.grupo || C.GRUPOS[0], outro = !C.GRUPOS.includes(g);
+  return `<div class="grupo-sv" role="group" aria-label="Grupo de ${esc(s.nome)} na tabela">
+    <small>Grupo na tabela de preços</small>
+    <div class="chips mini">${C.GRUPOS.map(x => `<button class="chip ${x === g ? 'on' : ''}" data-grupo="${esc(x)}" aria-pressed="${x === g}">${x}</button>`).join('')}
+      <button class="chip ${outro ? 'on' : ''}" data-grupo="*" aria-pressed="${outro}">Outro</button></div>
+    <label class="campo grupo-outro" ${outro ? '' : 'hidden'}>Nome do grupo<input data-grupo-outro maxlength="30" value="${outro ? esc(g) : ''}" placeholder="Ex.: Pacotes"></label>
+  </div>`;
 }
-function guardarArte() { try { localStorage.setItem(CHAVE_ARTE(), JSON.stringify(est.arte)); } catch {} }
-function itensDosServicos(pm) {
-  const p = est.perfil, ok = C.horaPronta(p);
-  return est.servicos.map(s => {
-    const a = +s.preco_atual || 0, c = ok ? C.precoCerto(p, s) : 0;
-    return { n: s.nome, p: pm && c ? Math.max(c, a) : a || c };
-  });
-}
-function dadosArte() {
-  const a = arte(), p = est.perfil;
-  return { ...a, pro: pro(), items: a.itens.map(it => ({ n: it.n, p: +it.p || 0 })), est: p.estudio || p.nome || '',
-    wa: p.whatsapp || '', ig: p.instagram || '', end: p.endereco || '', img: logoImg, logo: a.logo === 'img' && !logoImg ? 'ini' : a.logo };
-}
-let pintando = 0;
-function pintarArte() {
-  cancelAnimationFrame(pintando);
-  pintando = requestAnimationFrame(() => { const cv = document.getElementById('cv-arte'); if (cv) A.desenharArte(cv, dadosArte()); });
-}
-function avisoArte(t) {
-  const m = document.getElementById('arte-msg'); if (!m) return;
-  m.textContent = t; m.hidden = false; clearTimeout(avisoArte.t); avisoArte.t = setTimeout(() => { m.hidden = true; }, 5000);
-}
-async function imagemArte() {
-  const cv = document.createElement('canvas');
-  await A.carregarFontes(); A.desenharArte(cv, dadosArte());
-  return new Promise(r => cv.toBlob(b => r(b), 'image/png'));
-}
-function nomeArquivo() {
-  const e = (est.perfil.estudio || 'tabela').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase();
-  return `tabela-de-precos-${e || 'estudio'}.png`;
-}
-async function lerLogo(arquivo) {
-  const url = await new Promise((r, x) => { const f = new FileReader(); f.onload = () => r(f.result); f.onerror = x; f.readAsDataURL(arquivo); });
-  const im = await new Promise((r, x) => { const i = new Image(); i.onload = () => r(i); i.onerror = x; i.src = url; });
-  const lado = 360, sc = Math.min(1, lado / Math.max(im.width, im.height)), cv = document.createElement('canvas');
-  cv.width = Math.round(im.width * sc); cv.height = Math.round(im.height * sc);
-  cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
-  const menor = cv.toDataURL('image/png');
-  try { localStorage.setItem(CHAVE_LOGO(), menor); } catch {}
-  const fin = new Image(); await new Promise(r => { fin.onload = r; fin.src = menor; });
-  logoImg = fin;
+function marcarGrupo(box, g) {
+  box.querySelectorAll('[data-grupo]').forEach(x => { const on = x.dataset.grupo === g; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
 }
 
 // ---------- Atualização ao vivo (sem redesenhar a tela, para não perder o foco) ----------
@@ -425,14 +314,7 @@ function marcar(inp, ok, txt) {
   if (e) { e.textContent = ok ? '' : txt; e.hidden = ok; }
 }
 
-app.addEventListener('change', async e => {
-  const t = e.target;
-  if (t.id === 'cent') { est.arte.cent = t.checked; guardarArte(); pintarArte(); }
-  if (t.id === 'logo-arq' && t.files?.[0]) {
-    try { await lerLogo(t.files[0]); est.arte.logo = 'img'; guardarArte(); desenhar(); }
-    catch { avisoArte('Não foi possível abrir essa imagem. Tente outra.'); }
-  }
-});
+app.addEventListener('change', e => { if (est.tela === 'artes') Artes.mudanca(e.target); });
 
 app.addEventListener('input', e => {
   const t = e.target;
@@ -455,15 +337,13 @@ app.addEventListener('input', e => {
       custos_fixos: p.custos_fixos || {}, meta_ganho: p.meta_ganho ?? null, dias_mes: p.dias_mes ?? null,
       horas_dia: p.horas_dia ?? null, taxa_cartao: p.taxa_cartao ?? 3.5, reserva: p.reserva ?? 10 } }));
   }
-  if (t.dataset.it !== undefined) {
-    const it = est.arte.itens[+t.dataset.it];
-    if (t.dataset.f === 'n') it.n = t.value; else it.p = C.numero(t.value) ?? 0;
-    est.arte.editado = true; guardarArte(); pintarArte();
-  }
-  if (t.dataset.ar) { est.arte[t.dataset.ar] = t.value; guardarArte(); pintarArte(); }
-  if (t.dataset.pf) {
-    const k = t.dataset.pf; est.perfil[k] = t.value.trim() || null; pintarArte();
-    agendar('pf:' + k, () => db('perfis?id=eq.' + uid(), { method: 'PATCH', prefer: 'return=minimal', body: { [k]: est.perfil[k] } }));
+  if (est.tela === 'artes') Artes.entrada(t);
+  if (t.dataset.grupoOutro !== undefined) {
+    const s = est.servicos.find(x => x.id === t.closest('.svc')?.dataset.id), v = t.value.trim().slice(0, 30);
+    if (!s || !v) return;
+    s.grupo = v;
+    agendar('svg:' + s.id, () => db('servicos?id=eq.' + s.id, { method: 'PATCH', prefer: 'return=minimal', body: { grupo: v } }));
+    return;
   }
   if (t.dataset.s) {
     const id = t.closest('.svc')?.dataset.id, s = est.servicos.find(x => x.id === id), k = t.dataset.s;
@@ -516,49 +396,30 @@ app.addEventListener('click', async e => {
   if (b.dataset.ir) return navegar(b.dataset.ir);
   if (b.id === 'trocar') ir('entrar');
   if (b.id === 'reenviar' && est.espera <= 0) await tentar(async () => { await enviarCodigo(est.email); iniciarEspera(); ir('codigo', { aviso: 'Código reenviado.' }); }, 'codigo');
-  if (b.id === 'sair') { salvarPendentes(); await sair(); est.perfil = null; est.servicos = []; est.arte = null; logoImg = null; history.replaceState(null, '', location.pathname); ir('entrar'); }
+  if (b.id === 'sair') { salvarPendentes(); await sair(); est.perfil = null; est.servicos = []; Artes.sair(); history.replaceState(null, '', location.pathname); ir('entrar'); }
   if (b.id === 'btn-instalar' && promptInstalar) { promptInstalar.prompt(); promptInstalar = null; b.hidden = true; }
-  if (est.tela === 'artes') {
-    const a = arte(), d = b.dataset;
-    if (b.classList.contains('bloq')) return avisoArte('Esse item é do PRO. No grátis: 2 estilos, 3 cores, formato stories, nome e WhatsApp.');
-    if (d.st !== undefined) { const y = A.STL[+d.st]; Object.assign(a, { st: +d.st, pal: y.pal, font: y.font }); }
-    else if (d.pal !== undefined) a.pal = +d.pal;
-    else if (d.pm !== undefined) { a.pm = +d.pm; a.itens = itensDosServicos(a.pm); a.editado = false; if (a.pm && !C.horaPronta(est.perfil)) avisoArte('Preencha Minha hora para ver o preço certo.'); }
-    else if (d.fmt !== undefined) a.fmt = +d.fmt;
-    else if (d.font !== undefined) a.font = +d.font;
-    else if (d.txt !== undefined) { const x = A.TXT[+d.txt]; Object.assign(a, { t1: x[0], t2: x[1], aviso: x[2] }); }
-    else if (d.logo !== undefined) { a.logo = d.logo; if (d.logo === 'img') document.getElementById('logo-arq')?.click(); }
-    else if (d.rm !== undefined) { a.itens.splice(+d.rm, 1); a.editado = true; }
-    else if (b.id === 'add-item') { a.itens.push({ n: 'Novo serviço', p: 0 }); a.editado = true; }
-    else if (b.id === 'puxar') { a.itens = itensDosServicos(a.pm); a.editado = false; avisoArte('Serviços e preços atualizados.'); }
-    else if (b.id === 'baixar' || b.id === 'compartilhar') {
-      const blob = await imagemArte(); if (!blob) return avisoArte('Não foi possível gerar a imagem. Tente de novo.');
-      const arq = new File([blob], nomeArquivo(), { type: 'image/png' });
-      evento('arte', { acao: b.id, estilo: A.STL[A.efetivo(dadosArte()).st].n, pro: pro() });
-      if (b.id === 'compartilhar' && navigator.canShare?.({ files: [arq] })) {
-        try { await navigator.share({ files: [arq], title: 'Tabela de preços' }); } catch {}
-        return;
-      }
-      const u = URL.createObjectURL(blob), l = document.createElement('a');
-      l.href = u; l.download = arq.name; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
-      return avisoArte('Imagem baixada. Procure na pasta Downloads ou na galeria.');
-    } else return;
-    guardarArte();
-    const y = scrollY; desenhar(); scrollTo(0, y);
-    return;
-  }
+  if (est.tela === 'artes' && await Artes.clique(b)) return;
   if (b.dataset.add !== undefined) {
     if (!pro() && est.servicos.length >= C.LIMITE_GRATIS) return;
-    const [nome, minutos, material] = C.SUGESTOES[+b.dataset.add] || ['Outro serviço', 60, 5];
+    const [nome, minutos, material, gi] = C.SUGESTOES[+b.dataset.add] || ['Outro serviço', 60, 5, 0];
+    const grupo = C.GRUPOS[gi];
     const ordem = est.servicos.reduce((m, s) => Math.max(m, s.ordem || 0), 0) + 1;
     await tentar(async () => {
       const r = await db('servicos', { method: 'POST', prefer: 'return=representation',
-        body: { nome, minutos, material, preco_atual: 0, qtd_mes: 10, ordem } });
+        body: { nome, minutos, material, preco_atual: 0, qtd_mes: 10, ordem, grupo } });
       est.servicos.push(r[0]); evento('servico_add', { nome });
       est.novo = r[0].id;
     }, 'servicos');
     const novo = document.querySelector(`.svc[data-id="${est.novo}"]`);
     if (novo) { novo.scrollIntoView({ block: 'center' }); novo.querySelector(nome === 'Outro serviço' ? '[data-s="nome"]' : '[data-s="preco_atual"]')?.focus(); }
+  }
+  if (b.dataset.grupo !== undefined) {
+    const s = est.servicos.find(x => x.id === b.closest('.svc')?.dataset.id); if (!s) return;
+    const box = b.closest('.grupo-sv');
+    if (b.dataset.grupo === '*') { box.querySelector('.grupo-outro').hidden = false; box.querySelector('.grupo-outro input').focus(); marcarGrupo(box, '*'); return; }
+    s.grupo = b.dataset.grupo; marcarGrupo(box, s.grupo); box.querySelector('.grupo-outro').hidden = true;
+    agendar('svg:' + s.id, () => db('servicos?id=eq.' + s.id, { method: 'PATCH', prefer: 'return=minimal', body: { grupo: s.grupo } }), 0);
+    return;
   }
   if (b.dataset.del) {
     const s = est.servicos.find(x => x.id === b.dataset.del);
@@ -601,7 +462,7 @@ async function abrirApp() {
   est.servicos = servicos || [];
   const t = telaDoEndereco();
   ir(t);
-  if (t === 'artes') A.carregarFontes().then(pintarArte);
+  if (t === 'artes') Artes.entrar();
   if (t === 'diagnostico') evento('diagnostico');
 }
 
@@ -619,6 +480,8 @@ function instalarTexto() {
   return 'No Android: abra o menu do Chrome (três pontinhos) e toque em "Instalar app" ou "Adicionar à tela inicial".';
 }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/app/sw.js', { scope: '/app/' }).catch(() => {});
+
+Artes.iniciar({ est, pro, uid, esc, num, db, agendar, evento, desenhar });
 
 // ---------- Início ----------
 (async () => {
