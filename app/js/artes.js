@@ -97,9 +97,9 @@ function painelModelo() {
     <h2>Modelo</h2>
     <div class="minis">${E.MODELOS.map(m => `<button class="mini ${m.id === A.modelo ? 'on' : ''}" data-modelo="${m.id}" aria-pressed="${m.id === A.modelo}">
       <canvas id="mini-${m.id}" aria-hidden="true"></canvas><span>${m.nome}</span></button>`).join('')}</div>
-    <h2>Cor</h2>
-    <div class="cores-m">${M.cores.map((c, i) => `<button class="cor-m ${i === A.cor ? 'on' : ''}" data-cor="${i}" aria-pressed="${i === A.cor}">
-      <i style="background:linear-gradient(135deg,${c.bg} 50%,${c.ac} 50%)"></i>${c.n}</button>`).join('')}</div>
+    <h2>Cor <span class="cor-nome">${esc((M.cores[A.cor] || M.cores[0]).n)}</span></h2>
+    <div class="bolinhas" role="radiogroup" aria-label="Cor do modelo">${M.cores.map((c, i) => `<button class="bolinha ${i === A.cor ? 'on' : ''}" data-cor="${i}" role="radio" aria-checked="${i === A.cor}" aria-label="${esc(c.n)}" title="${esc(c.n)}"
+      style="background:linear-gradient(135deg,${c.bg} 50%,${c.ac} 50%)"></button>`).join('')}</div>
     <h2>Formato</h2>
     ${seg('fmt', A.fmt, [[0, 'Stories', '9:16'], [1, 'Feed', '4:5'], [2, 'Quadrado', '1:1']])}
     <h2>Título</h2>

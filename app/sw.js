@@ -1,6 +1,6 @@
 // Service worker: guarda a "casca" do app para abrir rápido. Dados do Supabase nunca passam pelo cache.
-const VERSAO = 'pcu-v7';
-const CASCA = ['/app/', '/app/app.css?v=6', '/app/js/main.js?v=6', '/app/js/calc.js', '/app/js/artes.js', '/app/js/estudio.js', '/app/js/fotos.js', '/app/js/supa.js', '/app/js/config.js', '/app/manifest.webmanifest', '/app/icons/icon-192.png'];
+const VERSAO = 'pcu-v8';
+const CASCA = ['/app/', '/app/app.css?v=7', '/app/js/main.js?v=7', '/app/js/calc.js', '/app/js/artes.js', '/app/js/estudio.js', '/app/js/fotos.js', '/app/js/supa.js', '/app/js/config.js', '/app/manifest.webmanifest', '/app/icons/icon-192.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSAO).then(c => c.addAll(CASCA)).then(() => self.skipWaiting()));
