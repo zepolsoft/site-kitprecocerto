@@ -8,7 +8,7 @@ export function iniciar(ctx) { X = ctx; }
 
 const PADRAO = {
   modelo: 'rose', cor: 0, fmt: 0, tit: 0, pm: 0, cent: false, ocultos: [],
-  mostrar: { fotos: true, grupos: true, pagamento: true, obs: true, aviso: false, cta: true, logo: false },
+  mostrar: { fotos: true, grupos: true, pagamento: true, obs: true, aviso: false, cta: true, logo: true }, sub: 'Nail Designer',
   pagamento: 'Pix · cartão · dinheiro', obs: 'Atendimento com hora marcada', aviso: 'Novos valores a partir de 1º/03', cta: 'Agende seu horário'
 };
 const ABAS = [['modelo', 'Modelo'], ['conteudo', 'Conteúdo'], ['fotos', 'Fotos'], ['dados', 'Seus dados']];
@@ -50,7 +50,7 @@ function dados(extra = {}) {
   const p = X.est.perfil, t = E.TITULOS[A.tit] || E.TITULOS[0], m = A.mostrar;
   return {
     modelo: A.modelo, cor: A.cor, fmt: A.fmt, t1: t[0], t2: t[1],
-    est: p.estudio || p.nome || '', wa: p.whatsapp || '', ig: p.instagram || '', end: p.endereco || '',
+    est: p.estudio || p.nome || '', sub: A.sub || '', wa: p.whatsapp || '', ig: p.instagram || '', end: p.endereco || '',
     pagamento: A.pagamento, obs: A.obs, aviso: m.aviso ? A.aviso : '', cta: m.cta ? A.cta : '',
     grupos: grupos(), mostrar: { fotos: m.fotos, grupos: m.grupos, pagamento: m.pagamento, obs: m.obs, logo: m.logo },
     fotos: fotos.filter(Boolean), logoImg: logo, cent: A.cent, selo: !X.pro(), ...extra
@@ -143,14 +143,15 @@ function painelFotos() {
     <div class="slots">${[0, 1, 2].map(i => slot(i, urls[i], 'foto ' + (i + 1))).join('')}</div>
     <p class="nota">Use fotos dos seus trabalhos. Elas ficam guardadas só neste aparelho, são reduzidas e saem sem a localização de onde foram tiradas.</p>
     <h2>Logo</h2>
-    <div class="sws">${sw('logo', 'Mostrar logo no topo', 'Sem imagem, usamos as iniciais do estúdio')}</div>
+    <div class="sws">${sw('logo', 'Mostrar monograma no topo', 'Sem imagem, usamos suas iniciais em letra de assinatura')}</div>
     <div class="slots um">${slot('logo', logoUrl, 'logo')}</div>`;
 }
 function painelDados() {
   const p = X.est.perfil;
   return `
     <p class="nota">Aparece na arte. Deixe em branco o que não quiser mostrar.</p>
-    <label class="campo">Nome do estúdio<input data-pf="estudio" maxlength="80" value="${esc(p.estudio)}" placeholder="${esc(p.nome || 'Seu estúdio')}"></label>
+    <label class="campo">Nome na tabela<input data-pf="estudio" maxlength="80" value="${esc(p.estudio)}" placeholder="${esc(p.nome || 'Seu nome ou do estúdio')}"><small>Aparece em letra de assinatura no topo.</small></label>
+    <label class="campo">Embaixo do nome<input data-tx="sub" maxlength="30" value="${esc(A.sub)}" placeholder="Nail Designer"><small>Ex.: Nail Designer, Manicure e Pedicure, Studio de Unhas.</small></label>
     <label class="campo">WhatsApp<input data-pf="whatsapp" maxlength="30" inputmode="tel" value="${esc(p.whatsapp)}" placeholder="(11) 9 0000-0000"></label>
     <label class="campo">Instagram<input data-pf="instagram" maxlength="60" value="${esc(p.instagram)}" placeholder="@seuestudio"></label>
     <label class="campo">Endereço<input data-pf="endereco" maxlength="120" value="${esc(p.endereco)}" placeholder="Rua, número · bairro"></label>`;
