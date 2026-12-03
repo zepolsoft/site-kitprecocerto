@@ -70,3 +70,8 @@ Para testar o PRO na sua conta, rode no SQL Editor (com o seu e-mail):
     update public.perfis set plano = 'pro' where email = 'seu@email.com';
 
 Para voltar ao grátis: troque `'pro'` por `'gratis'`.
+
+## 004 — Segurança (rodar uma vez)
+
+Rode `supabase/004_seguranca.sql`. Ele liga o RLS na tabela antiga `leads` (fecha a leitura pela chave pública).
+A última consulta lista tabelas sem RLS: deve vir vazia. Depois, envie um teste no formulário do site antigo e confira se o lead chegou.

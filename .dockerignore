@@ -2,4 +2,5 @@
 .dockerignore
 Dockerfile
 supabase
-*.md
+docs
+**/*.md
