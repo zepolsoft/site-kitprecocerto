@@ -247,10 +247,22 @@ async function exportar(compartilhar) {
   X.evento('arte', { acao: compartilhar ? 'compartilhar' : 'baixar', modelo: A.modelo, fmt: A.fmt, pro: X.pro() });
   if (!A.exportou) { A.exportou = true; salvar(); }
   if (compartilhar && navigator.canShare?.({ files: [arq] })) {
-    try { await navigator.share({ files: [arq], title: 'Tabela de preços' }); } catch {}
+    try { await navigator.share({ files: [arq], title: 'Tabela de preços' }); convite(); } catch {}
     return;
   }
   const u = URL.createObjectURL(blob), l = document.createElement('a');
   l.href = u; l.download = nome; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
-  toast('Imagem salva. Procure em Downloads ou na galeria.');
+  if (!convite()) toast('Imagem salva. Procure em Downloads ou na galeria.');
+}
+
+// Convite leve para o PRO depois de baixar ou compartilhar (só no grátis, sem bloquear nada).
+// Aparece no 2º, no 5º e depois a cada 10 imagens, para não virar incômodo.
+function convite() {
+  if (X.pro()) return false;
+  let n = 0; const k = 'pcu.downloads.' + X.uid();
+  try { n = (+localStorage.getItem(k) || 0) + 1; localStorage.setItem(k, n); } catch { return false; }
+  if (!(n === 2 || n === 5 || (n > 5 && n % 10 === 0))) return false;
+  X.toast('Tabela salva! Quer sem o selo e com todos os seus serviços?', { rotulo: 'Ver o PRO', fn: () => X.abrirFolha('download') });
+  X.evento('pro_convite', { downloads: n });
+  return true;
 }

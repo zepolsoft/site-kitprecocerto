@@ -2,6 +2,7 @@ import { enviarCodigo, confirmarCodigo, sessaoDoLink, sessaoAtual, sair, db, eve
 import * as C from './calc.js';
 import * as Artes from './artes.js';
 import * as Pro from './pro.js';
+import { COMUNIDADE_URL, PACK_CANVA_URL, GUIA_URL, SUPORTE_URL } from './config.js';
 
 // ============================================================
 // Estado e utilidades
@@ -50,6 +51,7 @@ function navegar(tela) {
 window.addEventListener('popstate', () => {
   if (!TELAS_APP.includes(est.tela)) return; salvarPendentes();
   let t = telaDoEndereco(); est.folha = false;
+  try { const k = 'pcu.pro.ok.' + s.user.id; if (pro() && !localStorage.getItem(k)) { localStorage.setItem(k, '1'); setTimeout(() => toast('Bem-vinda ao PRO! Suas ferramentas estão na aba PRO.'), 400); } } catch {}
   if (Pro.TELAS.includes(t) && !pro()) { history.replaceState(null, '', location.pathname + '#ferramentas'); t = 'ferramentas'; }
   ir(t); if (t === 'artes') Artes.entrar();
 });
@@ -306,6 +308,14 @@ const telas = {
         <p class="nota" id="instalar-txt">${instalarTexto()}</p>
         <button class="btn alt" id="btn-instalar" ${promptInstalar ? '' : 'hidden'}>Instalar app</button>
       </section>`}
+      ${pro() || p.pack_canva ? `
+      <section class="cartao bonus">
+        <h3>Seus materiais</h3>
+        ${pro() ? `<a class="item-bonus" href="${GUIA_URL}" target="_blank" rel="noopener"><b>Guia Preço Certo Unhas</b><small>PDF: como cobrar, reajustar e responder clientes</small><span aria-hidden="true">›</span></a>` : ''}
+        ${pro() && COMUNIDADE_URL ? `<a class="item-bonus" href="${COMUNIDADE_URL}" target="_blank" rel="noopener"><b>Comunidade de avisos</b><small>No WhatsApp: novidades e dicas, sem bate-papo</small><span aria-hidden="true">›</span></a>` : ''}
+        ${p.pack_canva && PACK_CANVA_URL ? `<a class="item-bonus" href="${PACK_CANVA_URL}" target="_blank" rel="noopener"><b>Pack Canva Unhas</b><small>20 modelos para editar no Canva</small><span aria-hidden="true">›</span></a>` : ''}
+      </section>` : ''}
+      ${SUPORTE_URL ? `<a class="btn alt suporte" href="${SUPORTE_URL}" target="_blank" rel="noopener">Falar com o suporte</a>` : ''}
       <nav class="links-perfil" aria-label="Informações">
         <a href="/termos.html">Termos de uso</a><a href="/privacidade.html">Política de privacidade</a>
       </nav>
@@ -639,7 +649,7 @@ function instalarTexto() {
 }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/app/sw.js', { scope: '/app/' }).catch(() => {});
 
-Artes.iniciar({ est, pro, uid, esc, num, db, agendar, evento, desenhar, toast, precoNovo: s => Pro.precoNovo(s), temPlano: () => Pro.temPlano() });
+Artes.iniciar({ est, pro, uid, esc, num, db, agendar, evento, desenhar, toast, abrirFolha: o => abrirFolha(o), precoNovo: s => Pro.precoNovo(s), temPlano: () => Pro.temPlano() });
 Pro.iniciar({ est, pro, uid, esc, num, db, agendar, evento, toast });
 
 // ---------- Início ----------

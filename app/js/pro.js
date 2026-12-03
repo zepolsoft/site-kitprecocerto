@@ -277,8 +277,9 @@ export function paywall() {
         ['balao', 'Avisos prontos', 'Mensagens para WhatsApp e stories'], ['alvo', 'Desconto e meta', 'Saiba até onde pode dar desconto'],
         ['estrela', 'Serviços ilimitados', 'E tabela de preços sem o selo do app']].map(([i, t, d]) => `<li>${ico(i)}<span><b>${t}</b><small>${d}</small></span></li>`).join('')}
     </ul>
+    <p class="nota centro-t">Na compra, use o mesmo e-mail do app: <b>${X.esc(X.est.perfil.email || '')}</b>. O PRO libera sozinho em instantes.</p>
     <p class="pw-preco"><b>R$ 37</b> pagamento único · acesso vitalício<small>Garantia de 7 dias pela Kiwify</small></p>
-    ${CHECKOUT_PRO ? `<a class="btn" href="${CHECKOUT_PRO}${encodeURIComponent(X.est.perfil.email || '') ? '?email=' + encodeURIComponent(X.est.perfil.email) : ''}" target="_blank" rel="noopener" id="pw-comprar">Quero o PRO</a>`
+    ${CHECKOUT_PRO ? `<a class="btn" href="${CHECKOUT_PRO}${X.est.perfil.email ? (CHECKOUT_PRO.includes('?') ? '&' : '?') + 'email=' + encodeURIComponent(X.est.perfil.email) : ''}" target="_blank" rel="noopener" id="pw-comprar">Quero o PRO</a>`
       : `<button class="btn" id="pw-comprar">Quero o PRO</button>`}
     <button class="link" id="pw-ja">Já comprei, atualizar</button>
     <button class="link" data-fechar-folha>Agora não</button>
