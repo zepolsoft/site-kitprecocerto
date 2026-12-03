@@ -51,7 +51,6 @@ function navegar(tela) {
 window.addEventListener('popstate', () => {
   if (!TELAS_APP.includes(est.tela)) return; salvarPendentes();
   let t = telaDoEndereco(); est.folha = false;
-  try { const k = 'pcu.pro.ok.' + s.user.id; if (pro() && !localStorage.getItem(k)) { localStorage.setItem(k, '1'); setTimeout(() => toast('Bem-vinda ao PRO! Suas ferramentas estão na aba PRO.'), 400); } } catch {}
   if (Pro.TELAS.includes(t) && !pro()) { history.replaceState(null, '', location.pathname + '#ferramentas'); t = 'ferramentas'; }
   ir(t); if (t === 'artes') Artes.entrar();
 });
@@ -630,6 +629,7 @@ async function abrirApp() {
   // Primeiro acesso: começa direto no passo 1, com boas-vindas
   if (t === 'inicio' && !C.horaPronta(est.perfil) && !est.servicos.length) { t = 'hora'; est.boasVindas = true; history.replaceState(null, '', location.pathname + '#hora'); }
   ir(t);
+  try { const k = 'pcu.pro.ok.' + s.user.id; if (pro() && !localStorage.getItem(k)) { localStorage.setItem(k, '1'); setTimeout(() => toast('Bem-vinda ao PRO! Suas ferramentas estão na aba PRO.'), 400); } } catch {}
   if (Pro.TELAS.includes(t) && !pro()) { history.replaceState(null, '', location.pathname + '#ferramentas'); return ir('ferramentas'); }
   if (t === 'artes') Artes.entrar();
   if (t === 'diagnostico') evento('diagnostico');
