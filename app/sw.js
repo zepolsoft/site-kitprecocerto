@@ -1,5 +1,5 @@
 // Service worker: guarda a "casca" do app para abrir rápido. Dados do Supabase nunca passam pelo cache.
-const VERSAO = 'pcu-v13';
+const VERSAO = 'pcu-v14';
 const CASCA = ['/app/', '/app/app.css?v=11', '/app/js/main.js?v=11', '/app/js/calc.js', '/app/js/artes.js', '/app/js/estudio.js', '/app/js/fotos.js', '/app/js/pro.js', '/app/js/ignorar.js', '/app/js/supa.js', '/app/js/config.js', '/app/manifest.webmanifest', '/app/icons/icon-192.png'];
 
 self.addEventListener('install', e => {

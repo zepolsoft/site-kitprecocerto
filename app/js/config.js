@@ -5,7 +5,7 @@ export const SUPABASE_URL = 'https://pebwsvukbwyalkdrxkbj.supabase.co';
 export const SUPABASE_KEY = 'sb_publishable_OX0IR7l1KGG2j3cbrB3etA_BDgXMCMz';
 
 // Link do checkout do PRO na Kiwify (preencher na etapa 5). Vazio = "em breve".
-export const CHECKOUT_PRO = '';
+export const CHECKOUT_PRO = 'https://pay.kiwify.com.br/q1NQSoT';
 
 // Bônus e itens do PRO (preencher antes do lançamento). Vazio = o item não aparece.
 export const COMUNIDADE_URL = '';   // link de convite da comunidade de avisos no WhatsApp
