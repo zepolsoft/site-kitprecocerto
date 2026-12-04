@@ -65,7 +65,10 @@ export async function tratar(req, env, fetcher = fetch) {
   if (r.ignorar) { console.log('kiwify:', r.ignorar); return resp(200, r); }
 
   const L = r.linha, base = env.SUPABASE_URL + '/rest/v1/compras';
-  const h = { apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: 'Bearer ' + env.SUPABASE_SERVICE_ROLE_KEY, 'Content-Type': 'application/json' };
+  // Chave secreta nova (sb_secret_...) vai só no apikey; a antiga (service_role) também no Authorization
+  const chave = env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!chave) { console.log('kiwify: sem chave secreta do Supabase'); return resp(500, { erro: 'configuração' }); }
+  const h = { apikey: chave, 'Content-Type': 'application/json', ...(chave.startsWith('sb_') ? {} : { Authorization: 'Bearer ' + chave }) };
   // Reembolso e chargeback são finais: um reenvio de "aprovada" do mesmo pedido não devolve o acesso
   const q = `?select=status&transacao_id=eq.${encodeURIComponent(L.transacao_id)}&produto=eq.${L.produto}`;
   const atual = await (await fetcher(base + q, { headers: h })).json().catch(() => []);
@@ -79,9 +82,15 @@ export async function tratar(req, env, fetcher = fetch) {
   return resp(200, { ok: true, produto: L.produto, status: L.status });
 }
 
+// Usa as chaves secretas novas (SUPABASE_SECRET_KEYS) e, se não houver, a service_role antiga
+function chaveSecreta() {
+  try { const k = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') || '{}'); const v = k.default || Object.values(k)[0]; if (v) return v; } catch (_) { /* segue */ }
+  return Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+}
+
 if (typeof Deno !== 'undefined') {
   Deno.serve(req => tratar(req, {
     KIWIFY_TOKEN: Deno.env.get('KIWIFY_TOKEN'), KIWIFY_PRODUTO_PRO: Deno.env.get('KIWIFY_PRODUTO_PRO'), KIWIFY_PRODUTO_PACK: Deno.env.get('KIWIFY_PRODUTO_PACK'),
-    SUPABASE_URL: Deno.env.get('SUPABASE_URL'), SUPABASE_SERVICE_ROLE_KEY: Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
+    SUPABASE_URL: Deno.env.get('SUPABASE_URL'), SUPABASE_SERVICE_ROLE_KEY: chaveSecreta()
   }));
 }
