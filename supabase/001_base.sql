@@ -113,6 +113,7 @@ create policy "compras: ver as proprias" on public.compras
 
 revoke all on public.compras from anon, authenticated;
 grant select on public.compras to authenticated;
+grant select, insert, update on public.compras to service_role;  -- usado pela função kiwify (ver 006)
 
 -- Recalcula plano e pack a partir das compras aprovadas
 create or replace function public.recalcular_acesso(p_user uuid)
