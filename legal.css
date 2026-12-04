@@ -1,0 +1,54 @@
+/* Páginas legais (termos e privacidade) no visual da página de vendas */
+:root{--vinho:#4a1028;--vinho2:#6d1a3c;--vinho3:#2c0815;--nude:#f7ebe6;--ouro:#f3c978;--ouro2:#c08a2e;--tinta:#22131a;--mut:#6c5560;--linha:#ead6ce;--bg:#fbf6f4}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--tinta);font:17px/1.7 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;letter-spacing:-.02em;line-height:1.15;margin:0}
+a{color:var(--vinho2)}
+.in{max-width:1160px;margin:0 auto;padding:0 max(5vw,18px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;font:700 15px Inter,sans-serif;text-decoration:none;border-radius:12px;padding:9px 18px;min-height:42px;background:var(--ouro);color:var(--vinho3)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--ouro);outline-offset:3px}
+
+.nav{position:sticky;top:0;z-index:40;background:rgba(74,16,40,.95);backdrop-filter:blur(10px);color:#fff}
+.nav .in{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
+.marca{display:flex;align-items:center;gap:10px;font:700 18px Outfit,sans-serif;text-decoration:none;color:#fff}
+.marca svg{width:28px;height:28px;flex:none}
+@media(max-width:420px){.marca{font-size:16px}}
+
+.topo{background:radial-gradient(120% 120% at 85% 0%,#7a2347 0%,var(--vinho) 45%,var(--vinho3) 100%);color:#fbefea;padding:clamp(40px,6vw,72px) 0 clamp(70px,9vw,110px)}
+.topo .eyebrow{font:600 14px Inter,sans-serif;color:var(--ouro);margin:0 0 10px}
+.topo h1{font-size:clamp(36px,6vw,58px);color:#fff}
+.topo p{margin:14px 0 0;color:#f0d4dc;max-width:62ch}
+.topo .troca{display:inline-flex;gap:6px;margin-top:22px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:99px;padding:4px}
+.topo .troca a{color:#fbefea;text-decoration:none;font:600 14px Inter,sans-serif;padding:7px 14px;border-radius:99px}
+.topo .troca a[aria-current]{background:var(--ouro);color:var(--vinho3)}
+
+.corpo{display:grid;grid-template-columns:240px minmax(0,1fr);gap:40px;margin-top:-56px;padding-bottom:80px;align-items:start}
+.indice{position:sticky;top:88px;background:#fff;border:1px solid var(--linha);border-radius:20px;padding:18px;font-size:14px}
+.indice summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font:700 13px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+.indice summary::-webkit-details-marker{display:none}
+.indice summary::after{content:"+";font:400 22px Outfit,sans-serif;color:var(--vinho2);transition:transform .2s}
+.indice details[open] summary{margin-bottom:8px}.indice details[open] summary::after{transform:rotate(45deg)}
+@media(min-width:901px){.indice summary{pointer-events:none}.indice summary::after{display:none}}
+.indice ol{margin:0;padding:0;list-style:none;display:grid;gap:2px}
+.indice a{display:block;padding:6px 10px;border-radius:10px;text-decoration:none;color:var(--tinta);line-height:1.35}
+.indice a:hover,.indice a.on{background:var(--nude);color:var(--vinho2)}
+.texto{background:#fff;border:1px solid var(--linha);border-radius:26px;padding:clamp(22px,4vw,48px);box-shadow:0 24px 60px rgba(74,16,40,.08)}
+.texto h2{font-size:clamp(22px,2.6vw,26px);margin:38px 0 10px;padding-top:6px;color:var(--vinho)}
+.texto h2:first-child{margin-top:0}
+.texto p,.texto li{color:#3b2a32}
+.texto p{margin:0 0 14px}
+.texto ul{margin:0 0 14px;padding-left:20px}
+.texto li{margin:6px 0}
+.texto strong{color:var(--tinta)}
+.resumo{background:var(--nude);border-radius:18px;padding:18px 20px;margin-bottom:30px}
+.resumo b{display:block;font:700 15px Outfit,sans-serif;color:var(--vinho);margin-bottom:6px}
+.resumo ul{margin:0;padding-left:18px}
+.resumo li{margin:4px 0;font-size:15.5px}
+@media(max-width:900px){.corpo{grid-template-columns:1fr;margin-top:-40px}.indice{position:static}}
+
+footer{background:var(--vinho3);color:#d8b3c0;font-size:14px;padding:30px 0}
+footer .in{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a{color:#d8b3c0;text-decoration:none}footer nav{display:flex;gap:18px;flex-wrap:wrap}
+footer a[aria-current]{color:#fff}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
