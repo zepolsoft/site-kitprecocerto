@@ -138,7 +138,9 @@ a{color:inherit}
 /* ---------- Galeria ---------- */
 .galeria{background:linear-gradient(180deg,var(--vinho3),var(--vinho));color:#fbefea}
 .galeria .h2{color:#fff}.galeria .lead{color:#f0d4dc}
-.trilho{position:relative;display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:34px max(5vw,18px) 18px;margin-top:6px;scrollbar-width:none}
+.trilho{position:relative;display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:34px 0 18px;max-width:calc(1160px - 2 * max(5vw,18px));margin:6px auto 0;scrollbar-width:none;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+@media(max-width:760px){.trilho{max-width:none;margin:6px 0 0}}
 .trilho::-webkit-scrollbar{display:none}
 .peca{flex:none;width:min(240px,62vw);scroll-snap-align:center;display:grid;gap:10px}
 .peca .quadro{border-radius:16px;overflow:hidden;aspect-ratio:9/16;background:#2c0815;box-shadow:0 24px 50px rgba(0,0,0,.4)}
