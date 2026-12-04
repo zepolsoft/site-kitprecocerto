@@ -11,7 +11,7 @@
 <meta property="og:url" content="https://kitprecocerto.com.br/">
 <meta property="og:locale" content="pt_BR"><meta property="og:type" content="website">
 <meta name="theme-color" content="#4a1028">
-<link rel="icon" type="image/png" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="icon" type="image/png" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
 <script>try{if(/[?&]ignorar=1/.test(location.search))localStorage.setItem("umami.disabled","1");if(/[?&]ignorar=0/.test(location.search))localStorage.removeItem("umami.disabled")}catch(e){}</script>
@@ -138,7 +138,7 @@ a{color:inherit}
 /* ---------- Galeria ---------- */
 .galeria{background:linear-gradient(180deg,var(--vinho3),var(--vinho));color:#fbefea}
 .galeria .h2{color:#fff}.galeria .lead{color:#f0d4dc}
-.trilho{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:34px max(5vw,18px) 18px;margin-top:6px;scrollbar-width:none}
+.trilho{position:relative;display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:34px max(5vw,18px) 18px;margin-top:6px;scrollbar-width:none}
 .trilho::-webkit-scrollbar{display:none}
 .peca{flex:none;width:min(240px,62vw);scroll-snap-align:center;display:grid;gap:10px}
 .peca .quadro{border-radius:16px;overflow:hidden;aspect-ratio:9/16;background:#2c0815;box-shadow:0 24px 50px rgba(0,0,0,.4)}
@@ -332,7 +332,7 @@ footer a{text-decoration:none}footer nav{display:flex;gap:18px}
     <div class="setas"><button id="ant" aria-label="Modelo anterior">‹</button><button id="prox" aria-label="Próximo modelo">›</button></div>
   </div>
   <div class="trilho" id="trilho" aria-label="Modelos de tabela"></div>
-  <div class="in"><p class="gal-nota">Estas tabelas são desenhadas agora, pelo mesmo motor do app. Toque em “Trocar cor”.</p></div>
+  <div class="in"><p class="gal-nota">Estas tabelas são desenhadas agora, pelo mesmo motor do app. Toque em “Trocar cor” ou arraste para o lado.</p></div>
 </section>
 
 <!-- ============ PLANOS ============ -->
@@ -443,16 +443,36 @@ const G = [{ t: 'Unhas simples', itens: [{ n: 'Mão', p: 35 }, { n: 'Pé', p: 40
 const dados = (modelo, cor) => ({ modelo, cor, fmt: 0, t1: 'Tabela de', t2: 'preços', est: 'Bia Rocha', sub: 'Nail Designer', wa: '(11) 9 1234-5678', ig: '@biarocha.nails',
   pagamento: 'Pix · cartão · dinheiro', obs: 'Atendimento com hora marcada', cta: 'Agende seu horário', grupos: G,
   mostrar: { fotos: true, grupos: true, pagamento: true, obs: true, logo: true }, selo: false });
-const tr = document.getElementById('trilho'), cores = {};
-tr.innerHTML = MODELOS.map((m, i) => `<div class="peca"><div class="quadro"><canvas data-arte="${m.id}" data-cor="0" role="img" aria-label="Tabela modelo ${m.nome}"></canvas></div>
-  <div class="rot"><b>${m.nome}</b><button data-trocar="${m.id}" aria-label="Trocar a cor do modelo ${m.nome}">Trocar cor</button></div></div>`).join('');
-const pintar = () => document.querySelectorAll('canvas[data-arte]').forEach(cv => desenhar(cv, dados(cv.dataset.arte, +cv.dataset.cor)));
+// Galeria em carrossel infinito: 3 cópias dos modelos; ao chegar perto de uma ponta, volta para a cópia do meio sem o usuário perceber
+const tr = document.getElementById('trilho'), cores = {}, N = MODELOS.length;
+const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+MODELOS.forEach(m => { cores[m.id] = 0; });
+tr.innerHTML = [0, 1, 2].map(c => MODELOS.map(m => `<div class="peca"${c !== 1 ? ' aria-hidden="true"' : ''}><div class="quadro"><canvas data-arte="${m.id}" role="img" aria-label="Tabela modelo ${m.nome}"></canvas></div>
+  <div class="rot"><b>${m.nome}</b><button data-trocar="${m.id}"${c !== 1 ? ' tabindex="-1"' : ''} aria-label="Trocar a cor do modelo ${m.nome}">Trocar cor</button></div></div>`).join('')).join('');
+const pecas = [...tr.querySelectorAll('.peca')];
+const pintar = () => tr.querySelectorAll('canvas[data-arte]').forEach(cv => desenhar(cv, dados(cv.dataset.arte, cores[cv.dataset.arte])));
 pintar(); carregarFontes().then(pintar); document.fonts?.ready.then(pintar);
 tr.addEventListener('click', e => { const b = e.target.closest('[data-trocar]'); if (!b) return;
-  const cv = tr.querySelector(`canvas[data-arte="${b.dataset.trocar}"]`), M = MODELOS.find(m => m.id === b.dataset.trocar);
-  cv.dataset.cor = (+cv.dataset.cor + 1) % M.cores.length; desenhar(cv, dados(M.id, +cv.dataset.cor)); b.textContent = M.cores[+cv.dataset.cor].n; });
-const passo = d => { const p = tr.querySelector('.peca'); tr.scrollBy({ left: d * (p.offsetWidth + 20), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
-document.getElementById('ant').onclick = () => passo(-1); document.getElementById('prox').onclick = () => passo(1);
+  const id = b.dataset.trocar, M = MODELOS.find(m => m.id === id);
+  cores[id] = (cores[id] + 1) % M.cores.length;
+  tr.querySelectorAll(`canvas[data-arte="${id}"]`).forEach(cv => desenhar(cv, dados(id, cores[id])));
+  tr.querySelectorAll(`[data-trocar="${id}"]`).forEach(x => { x.textContent = M.cores[cores[id]].n; }); });
+const largura = () => pecas[N].offsetLeft - pecas[0].offsetLeft;
+const centro = i => pecas[i].offsetLeft - (tr.clientWidth - pecas[i].offsetWidth) / 2;
+const recentrar = () => { const w = largura(), x = tr.scrollLeft;
+  if (x < centro(0) + w * 0.5) tr.scrollLeft = x + w; else if (x > centro(0) + w * 1.5) tr.scrollLeft = x - w; };
+requestAnimationFrame(() => { tr.scrollLeft = centro(N); });
+let parado; tr.addEventListener('scroll', () => { clearTimeout(parado); parado = setTimeout(recentrar, 140); }, { passive: true });
+addEventListener('resize', () => { const i = pecas.reduce((m, p, k) => Math.abs(centro(k) - tr.scrollLeft) < Math.abs(centro(m) - tr.scrollLeft) ? k : m, 0); tr.scrollLeft = centro(N + (i % N)); });
+const passo = d => { const p = pecas[0]; tr.scrollBy({ left: d * (p.offsetWidth + 20), behavior: reduz ? 'auto' : 'smooth' }); };
+// Passa sozinho devagar; para quando a pessoa mexe, passa o mouse por cima ou a galeria sai da tela
+let pausaAte = 0, visivel = false, sobre = false;
+const mexeu = () => { pausaAte = Date.now() + 8000; };
+['pointerdown', 'wheel', 'touchstart', 'keydown'].forEach(ev => tr.addEventListener(ev, mexeu, { passive: true }));
+tr.addEventListener('mouseenter', () => { sobre = true; }); tr.addEventListener('mouseleave', () => { sobre = false; });
+new IntersectionObserver(es => { visivel = es[0].isIntersecting; }).observe(tr);
+if (!reduz) setInterval(() => { if (visivel && !sobre && !document.hidden && Date.now() > pausaAte) passo(1); }, 3500);
+document.getElementById('ant').onclick = () => { mexeu(); passo(-1); }; document.getElementById('prox').onclick = () => { mexeu(); passo(1); };
 tr.tabIndex = 0; tr.addEventListener('keydown', e => { if (e.key === 'ArrowRight') passo(1); if (e.key === 'ArrowLeft') passo(-1); });
 // Botão fixo no celular: aparece depois do topo e some no fim da página
 const fixo = document.getElementById('cta-fixo'), hero = document.querySelector('.hero'), fim = document.querySelector('.final');

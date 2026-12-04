@@ -1,1 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff74ba"/><stop offset=".55" stop-color="#e91e78"/><stop offset="1" stop-color="#c2185b"/></linearGradient></defs><circle cx="32" cy="32" r="32" fill="url(#g)"/><text x="32" y="43" font-family="Poppins,Arial" font-weight="700" font-size="30" fill="#fff" text-anchor="middle">R$</text><path d="M48 8l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#f6d27a"/><path d="M13 44l1.4 3.4 3.4 1.4-3.4 1.4L13 54l-1.4-3.4L8 49.2l3.6-1.4z" fill="#f6d27a"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<defs>
+<radialGradient id="f" cx=".8" cy=".1" r="1.1"><stop offset="0" stop-color="#8a2a52"/><stop offset=".5" stop-color="#4a1028"/><stop offset="1" stop-color="#2c0815"/></radialGradient>
+<linearGradient id="o" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe2a6"/><stop offset=".55" stop-color="#f3c978"/><stop offset="1" stop-color="#c08a2e"/></linearGradient>
+</defs>
+<rect width="64" height="64" rx="14" fill="url(#f)"/>
+<path d="M11 33.5 31 13.5h18.5V32L29.5 52z" fill="url(#o)" stroke="#fbe9c2" stroke-width="1" stroke-linejoin="round"/>
+<circle cx="41" cy="22" r="4" fill="#4a1028"/>
+<path d="M50 41.5l1.6 4.2 4.2 1.6-4.2 1.6-1.6 4.2-1.6-4.2-4.2-1.6 4.2-1.6z" fill="#f3c978"/>
+</svg>
